@@ -4,194 +4,433 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sunil Kumar · Video editor &amp; motion designer</title>
+<meta name="description" content="Films, reels, YouTube and travel edits by Sunil Kumar, video editor and motion designer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<script src="https://unpkg.com/lenis@1.3.30/dist/lenis.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root { --ink: #111; --cream: #FBF6F0; --lime: #9BE15D; --ease: cubic-bezier(.16,1,.3,1); }
+  :root {
+    --bg: #fff; --bg2: #f5f5f7; --text: #1d1d1f; --muted: #6e6e73; --line: #d2d2d7;
+    --blue: #0071e3; --link: #0066cc; --r: 18px; --R: 28px;
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, "Helvetica Neue", Arial, sans-serif;
+  }
   * { box-sizing: border-box; }
-  html.lenis { height: auto; } .lenis.lenis-smooth { scroll-behavior: auto !important; }
-  html, body { margin: 0; background: var(--ink); color: var(--cream); font-family: Inter, system-ui, sans-serif; }
+  html { scroll-padding-top: 124px; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.47 var(--font); letter-spacing: -.022em; -webkit-font-smoothing: antialiased; }
+  a { color: var(--link); text-decoration: none; } a:hover { text-decoration: underline; }
+  h1, h2, h3 { letter-spacing: -.03em; margin: 0; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+  .eyebrow { font-size: 21px; font-weight: 600; color: var(--muted); margin: 0 0 6px; }
+  .h-xl { font-size: clamp(40px, 6.4vw, 80px); line-height: 1.05; font-weight: 700; }
+  .h-l { font-size: clamp(32px, 4.6vw, 56px); line-height: 1.07; font-weight: 700; }
+  .lead { font-size: clamp(19px, 2vw, 24px); line-height: 1.38; color: var(--muted); font-weight: 500; margin: 14px 0 0; }
+  .more { font-size: 19px; display: inline-flex; gap: 4px; align-items: center; }
+  .more::after { content: "›"; font-size: 1.15em; line-height: 1; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px; border-radius: 980px; background: var(--blue); color: #fff; font: 500 17px var(--font); border: 0; cursor: pointer; }
+  .btn:hover { background: #0077ed; text-decoration: none; }
+  .btn.ghost { background: transparent; color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
+  section { padding: 110px 0; }
+  .gray { background: var(--bg2); }
+  .sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 44px; }
 
-  /* the footage stays pinned full-screen behind the whole page; everything else scrolls over it */
-  .stage { position: fixed; inset: 0; overflow: hidden; z-index: 0; }
-  .dim { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
-  /* no z-index here: a stacking context would cut the overlay's difference blend off from the footage */
-  .hero { position: relative; height: 100vh; height: 100svh; }
-  .stage video, .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-  .stage canvas { opacity: 0; transition: opacity .6s; }
-  .gl .stage canvas { opacity: 1; }
+  /* global nav: thin, translucent, blurred like apple.com */
+  .gnav { position: fixed; inset: 0 0 auto; z-index: 50; height: 48px; background: rgba(251,251,253,.8); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid rgba(0,0,0,.08); }
+  .gnav .wrap { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  .gnav .logo { color: var(--text); font-weight: 600; font-size: 15px; }
+  .gnav ul { list-style: none; display: flex; gap: clamp(14px, 2.6vw, 34px); margin: 0; padding: 0; font-size: 12.5px; }
+  .gnav ul a { color: rgba(0,0,0,.8); } .gnav ul a:hover { color: #000; text-decoration: none; }
+  .gnav .btn { min-height: 30px; padding: 0 14px; font-size: 12.5px; }
+  .menu-btn { display: none; background: none; border: 0; width: 44px; height: 44px; cursor: pointer; color: var(--text); }
 
-  /* overlays use difference blend so they read on the cream and the black frames */
-  .ui { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: difference; color: #fff; }
-  .ui a, .ui button { pointer-events: auto; }
-  nav { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 28px clamp(20px, 4vw, 56px); font-size: 15px; }
-  nav .name { font-weight: 600; letter-spacing: -.01em; }
-  nav .links { display: flex; gap: clamp(16px, 3vw, 36px); }
-  nav a { color: inherit; text-decoration: none; }
-  .bottom { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; padding: 28px clamp(20px, 4vw, 56px); font-size: 15px; }
-  .tag { max-width: 340px; line-height: 1.45; }
-  .scroll { font-size: 13px; letter-spacing: .18em; }
-  button.sound { font: inherit; color: inherit; background: none; border: 1px solid currentColor; border-radius: 999px; min-height: 44px; padding: 0 18px; cursor: pointer; display: flex; align-items: center; gap: 10px; white-space: nowrap; flex: none; }
-  .tag { flex: 1 1 auto; min-width: 0; }
+  /* hero: the intro film full-bleed */
+  .hero { position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; background: #111; }
+  .hero video, .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hero canvas { opacity: 0; transition: opacity .6s; } .gl .hero canvas { opacity: 1; }
+  .hero-bar { position: absolute; left: 0; right: 0; bottom: 28px; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; padding: 0 22px; }
+  .glass { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 20px; border-radius: 980px; border: 0; cursor: pointer; font: 500 15px var(--font); color: var(--text); background: rgba(255,255,255,.72); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 4px 24px rgba(0,0,0,.12); }
 
-  /* line reveal on load */
-  .line { display: block; overflow: hidden; }
-  .line > span { display: inline-block; }
-  .hero .line > span { transform: translateY(110%); transition: transform 1.2s var(--ease); }
-  .ready .hero .line > span { transform: none; }
-  .ready .d1 > span { transition-delay: .15s; } .ready .d2 > span { transition-delay: .3s; } .ready .d3 > span { transition-delay: .45s; }
+  .intro { text-align: center; padding: 120px 0 90px; }
+  .intro .ctas { display: flex; gap: 28px; justify-content: center; margin-top: 26px; flex-wrap: wrap; }
 
-  .work { position: relative; z-index: 1; padding: 30vh clamp(20px, 4vw, 56px) 40vh; }
-  .work h2 { font-weight: 500; font-size: clamp(48px, 8vw, 120px); letter-spacing: -.045em; line-height: .95; margin: 0 auto; max-width: 900px; }
-  .grid { max-width: 900px; margin: 16vh auto 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 5vw, 72px); align-items: start; }
-  .card:nth-child(even) { margin-top: 24vh; }
-  .card.wide { grid-column: 1 / -1; }
-  .frame { position: relative; aspect-ratio: 9 / 16; border-radius: 24px; overflow: hidden; background: #000; box-shadow: 0 40px 100px rgba(0,0,0,.45); }
-  .wide .frame { aspect-ratio: 16 / 9; }
-  .frame video { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.12); }
-  .meta { display: flex; justify-content: space-between; gap: 16px; margin-top: 16px; font-size: 15px; }
-  .meta .cat { color: rgba(251,246,240,.65); }
+  /* sticky category chips (apple local nav) */
+  .chips { position: sticky; top: 48px; z-index: 40; background: rgba(255,255,255,.86); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid rgba(0,0,0,.06); }
+  .chips .wrap { display: flex; gap: 8px; overflow-x: auto; padding-top: 10px; padding-bottom: 10px; scrollbar-width: none; }
+  .chip { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 18px; border-radius: 980px; background: var(--bg2); color: var(--text); font-size: 15px; font-weight: 500; }
+  .chip:hover { background: #e8e8ed; text-decoration: none; }
+  .chip svg { width: 18px; height: 18px; }
 
-  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } .card:nth-child(even) { margin-top: 0; } nav .links { display: none; } .tag { max-width: 220px; font-size: 14px; } .scroll { display: none; } }
-  @media (prefers-reduced-motion: reduce) { .hero .line > span { transform: none; transition: none; } }
+  /* dummy video box */
+  .vbox { position: relative; display: block; width: 100%; border: 0; padding: 0; border-radius: var(--r); overflow: hidden; cursor: pointer; background: var(--g, linear-gradient(135deg,#e8e8ed,#d2d2d7)); transition: transform .4s cubic-bezier(.16,1,.3,1), box-shadow .4s; }
+  .vbox:hover { transform: scale(1.015); box-shadow: 0 18px 40px rgba(0,0,0,.14); }
+  .vbox .play { position: absolute; left: 50%; top: 50%; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.75); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  .vbox .tag, .vbox .dur { position: absolute; font: 600 12px var(--font); letter-spacing: 0; padding: 5px 10px; border-radius: 980px; background: rgba(0,0,0,.45); color: #fff; }
+  .vbox .tag { left: 14px; top: 14px; } .vbox .dur { right: 14px; bottom: 14px; }
+  .r169 { aspect-ratio: 16 / 9; } .r916 { aspect-ratio: 9 / 16; } .r45 { aspect-ratio: 4 / 5; }
+  .cap { margin-top: 14px; } .cap b { display: block; font-size: 19px; font-weight: 600; } .cap span { color: var(--muted); font-size: 15px; }
+
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  .feature { margin-bottom: 40px; }
+  .feature .vbox { border-radius: var(--R); }
+
+  /* reels carousel */
+  .rail { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 260px); gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 22px; padding: 4px 22px 24px; margin: 0 -22px; scrollbar-width: none; }
+  .rail > * { scroll-snap-align: start; }
+  .rail-ctl { display: flex; gap: 12px; justify-content: flex-end; }
+  .round { width: 44px; height: 44px; border-radius: 50%; border: 0; background: #e8e8ed; color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .round:hover { background: #dcdce1; }
+
+  /* travel bento */
+  .bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 220px; gap: 20px; }
+  .bento .big { grid-column: span 2; grid-row: span 2; } .bento .wide { grid-column: span 2; } .bento .full { grid-column: 1 / -1; }
+  .bento figure { margin: 0; position: relative; }
+  .bento .vbox { height: 100%; }
+  .bento figcaption { position: absolute; left: 18px; bottom: 16px; color: #fff; font-weight: 600; font-size: 17px; text-shadow: 0 1px 10px rgba(0,0,0,.35); pointer-events: none; }
+
+  /* stories */
+  .story { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px; align-items: center; background: #fff; border-radius: var(--R); padding: 28px; margin-bottom: 24px; }
+  .story:nth-child(even) .vbox { order: 2; }
+  .story dl { margin: 18px 0 0; display: grid; gap: 14px; }
+  .story dt { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .story dd { margin: 2px 0 0; font-size: 17px; }
+
+  /* stats, services, process, quotes */
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; text-align: center; }
+  .stats b { display: block; font-size: clamp(36px, 4.4vw, 56px); font-weight: 700; letter-spacing: -.03em; }
+  .stats span { color: var(--muted); }
+  .logos { display: flex; justify-content: center; gap: 48px; flex-wrap: wrap; margin-top: 56px; color: #b0b0b5; font-weight: 700; font-size: 20px; letter-spacing: .02em; }
+  .tile { background: #fff; border-radius: var(--R); padding: 32px; }
+  .gray .tile { background: #fff; } .tile.alt { background: var(--bg2); }
+  .tile svg { width: 34px; height: 34px; color: var(--blue); }
+  .tile h3 { font-size: 24px; margin: 18px 0 8px; }
+  .tile p { margin: 0; color: var(--muted); }
+  .step-n { font-size: 15px; font-weight: 600; color: var(--blue); }
+  blockquote { margin: 0; font-size: 21px; line-height: 1.4; font-weight: 500; }
+  .who { margin-top: 22px; display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 15px; }
+  .avatar { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg,#d2d2d7,#e8e8ed); }
+
+  /* about + contact */
+  .about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 56px; align-items: center; }
+  .photo { aspect-ratio: 4 / 5; border-radius: var(--R); background: linear-gradient(160deg,#e8e8ed,#c7c7cc); display: flex; align-items: flex-end; padding: 22px; color: #6e6e73; font-weight: 600; }
+  .contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 56px; }
+  form { display: grid; gap: 14px; }
+  label { font-size: 14px; font-weight: 600; display: grid; gap: 6px; }
+  input, select, textarea { font: 17px var(--font); padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--text); }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: transparent; }
+  textarea { min-height: 130px; resize: vertical; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .direct { display: grid; gap: 12px; margin-top: 28px; }
+  .direct a { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px; border-radius: var(--r); background: var(--bg2); color: var(--text); font-weight: 500; }
+  .direct a:hover { background: #e8e8ed; text-decoration: none; }
+  .sent { color: #1d8a4a; font-weight: 600; min-height: 1.5em; }
+
+  footer { background: var(--bg2); color: var(--muted); font-size: 12.5px; padding: 40px 0 28px; }
+  footer .cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+  footer h4 { color: var(--text); font-size: 12.5px; margin: 0 0 10px; }
+  footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  footer a { color: #424245; }
+  footer .legal { padding-top: 16px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+  /* player dialog */
+  dialog { border: 0; padding: 0; background: transparent; max-width: min(1000px, 92vw); width: 100%; }
+  dialog::backdrop { background: rgba(0,0,0,.82); backdrop-filter: blur(8px); }
+  dialog .vbox { cursor: default; margin: 0 auto; } dialog .vbox:hover { transform: none; box-shadow: none; }
+  dialog .vbox.r916 { width: min(420px, 100%); max-height: 80vh; }
+  .dlg-top { display: flex; justify-content: space-between; align-items: center; color: #f5f5f7; margin-bottom: 14px; }
+  .dlg-top .round { background: rgba(255,255,255,.16); color: #fff; }
+  .vbox .ph { position: absolute; inset: auto 0 22px; text-align: center; color: rgba(255,255,255,.9); font-weight: 600; }
+
+  @media (max-width: 900px) {
+    .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 180px; }
+    .story, .about, .contact { grid-template-columns: 1fr; } .story:nth-child(even) .vbox { order: 0; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    footer .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 760px) {
+    .gnav ul { display: none; position: fixed; top: 48px; left: 0; right: 0; flex-direction: column; gap: 0; background: rgba(251,251,253,.97); padding: 8px 22px 20px; font-size: 21px; font-weight: 600; }
+    .gnav ul a { display: block; padding: 10px 0; }
+    .gnav.open ul { display: flex; } .menu-btn { display: block; } .gnav .btn { display: none; }
+    .grid2, .grid3, .row2 { grid-template-columns: 1fr; }
+    section { padding: 80px 0; }
+  }
 </style>
 </head>
 <body>
 
-<div class="stage" id="stage">
+<nav class="gnav" id="gnav" aria-label="Main">
+  <div class="wrap">
+    <a class="logo" href="#top">Sunil Kumar</a>
+    <ul>
+      <li><a href="#films">Films</a></li>
+      <li><a href="#reels">Reels</a></li>
+      <li><a href="#youtube">YouTube</a></li>
+      <li><a href="#travel">Travel</a></li>
+      <li><a href="#stories">Stories</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#about">About</a></li>
+    </ul>
+    <a class="btn" href="#contact">Hire me</a>
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>
+    </button>
+  </div>
+</nav>
+
+<header class="hero" id="top">
   <video id="reel" src="media/hero.mp4" poster="media/hero-poster.jpg" autoplay muted loop playsinline preload="auto"></video>
   <canvas id="gl" aria-hidden="true"></canvas>
-  <div class="dim"></div>
-</div>
-
-<header class="hero">
-    <div class="ui">
-      <nav>
-        <span class="name line"><span>Sunil Kumar</span></span>
-        <span class="links">
-          <a class="line d1" href="#work"><span>Work</span></a>
-          <a class="line d2" href="#about"><span>About</span></a>
-          <a class="line d3" href="#contact"><span>Contact</span></a>
-        </span>
-      </nav>
-      <div class="bottom">
-        <p class="tag" style="margin:0">
-          <span class="line d1"><span>Video editor &amp; motion designer.</span></span>
-          <span class="line d2"><span>Reels, launch films and ads.</span></span>
-        </p>
-        <span class="scroll line d3"><span>SCROLL</span></span>
-        <button class="sound" id="sound" aria-pressed="false">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path id="wave" d="M16 9a4 4 0 0 1 0 6" opacity=".3"/></svg>
-          <span id="soundLabel">Sound off</span>
-        </button>
-      </div>
-    </div>
+  <div class="hero-bar">
+    <button class="glass" id="sound" aria-pressed="false">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path id="wave" d="M16 9a4 4 0 0 1 0 6" opacity=".3"/></svg>
+      <span id="soundLabel">Sound off</span>
+    </button>
+    <a class="glass" href="#films" style="text-decoration:none">See the work</a>
+  </div>
 </header>
 
-<section class="work" id="work">
-  <h2><span class="line"><span>Selected</span></span><span class="line"><span>work</span></span></h2>
-  <div class="grid">
-    <article class="card">
-      <div class="frame"><video src="media/work/brand-1.mp4" poster="media/work/brand-1.jpg" muted loop playsinline preload="metadata"></video></div>
-      <div class="meta"><span>[Client] · Brand reel</span><span class="cat">Brand reel</span></div>
-    </article>
-    <article class="card">
-      <div class="frame"><video src="media/work/app-renting.mp4" poster="media/work/app-renting.jpg" muted loop playsinline preload="metadata"></video></div>
-      <div class="meta"><span>[Client] · Renting</span><span class="cat">Crypto reel</span></div>
-    </article>
-    <article class="card">
-      <div class="frame"><video src="media/work/app-wall.mp4" poster="media/work/app-wall.jpg" muted loop playsinline preload="metadata"></video></div>
-      <div class="meta"><span>[Client] · Wall</span><span class="cat">Crypto reel</span></div>
-    </article>
-    <article class="card">
-      <div class="frame"><video src="media/work/app-bottom.mp4" poster="media/work/app-bottom.jpg" muted loop playsinline preload="metadata"></video></div>
-      <div class="meta"><span>[Client] · Bottom</span><span class="cat">Crypto reel</span></div>
-    </article>
-    <article class="card">
-      <div class="frame"><video src="media/work/app-heist.mp4" poster="media/work/app-heist.jpg" muted loop playsinline preload="metadata"></video></div>
-      <div class="meta"><span>[Client] · Heist</span><span class="cat">Crypto reel</span></div>
-    </article>
-    <article class="card">
-      <div class="frame"><video src="media/work/app-dip.mp4" poster="media/work/app-dip.jpg" muted loop playsinline preload="metadata"></video></div>
-      <div class="meta"><span>[Client] · Dip</span><span class="cat">Crypto reel</span></div>
-    </article>
-    <article class="card">
-      <div class="frame"><video src="media/work/app-sale.mp4" poster="media/work/app-sale.jpg" muted loop playsinline preload="metadata"></video></div>
-      <div class="meta"><span>[Client] · Sale</span><span class="cat">Crypto reel</span></div>
-    </article>
-    <article class="card">
-      <div class="frame"><video src="media/work/app-builders.mp4" poster="media/work/app-builders.jpg" muted loop playsinline preload="metadata"></video></div>
-      <div class="meta"><span>[Client] · Builders</span><span class="cat">Crypto reel</span></div>
-    </article>
-    <article class="card">
-      <div class="frame"><video src="media/work/app-maker.mp4" poster="media/work/app-maker.jpg" muted loop playsinline preload="metadata"></video></div>
-      <div class="meta"><span>[Client] · Maker</span><span class="cat">Crypto reel</span></div>
-    </article>
-    <article class="card">
-      <div class="frame"><video src="media/work/app-moon.mp4" poster="media/work/app-moon.jpg" muted loop playsinline preload="metadata"></video></div>
-      <div class="meta"><span>[Client] · Moon</span><span class="cat">Crypto reel</span></div>
-    </article>
-    <article class="card wide">
-      <div class="frame"><video src="media/work/app-hero.mp4" poster="media/work/app-hero.jpg" muted loop playsinline preload="metadata"></video></div>
-      <div class="meta"><span>[Client] · Product film</span><span class="cat">Product film</span></div>
-    </article>
+<main>
+  <div class="intro wrap">
+    <p class="eyebrow">Video editor &amp; motion designer</p>
+    <h1 class="h-xl">Stories, cut to keep<br>people watching.</h1>
+    <p class="lead">Films, reels, YouTube and travel edits, from raw footage to the final frame.</p>
+    <div class="ctas">
+      <a class="more" href="#films">Watch the work</a>
+      <a class="more" href="#contact">Start a project</a>
+    </div>
   </div>
-</section>
+
+  <div class="chips" aria-label="Categories">
+    <div class="wrap">
+      <a class="chip" href="#films"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>Films</a>
+      <a class="chip" href="#reels"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="m11 10 3 2-3 2z"/></svg>Reels</a>
+      <a class="chip" href="#youtube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="3.5"/><path d="m10.5 9.5 4 2.5-4 2.5z"/></svg>YouTube</a>
+      <a class="chip" href="#travel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>Travel</a>
+      <a class="chip" href="#stories"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg>Stories</a>
+    </div>
+  </div>
+
+  <section id="films">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><p class="eyebrow">Films</p><h2 class="h-l">Brand films with a story.</h2></div>
+        <a class="more" href="#contact">Book a film</a>
+      </div>
+      <div class="feature" data-list="filmFeature"></div>
+      <div class="grid2" data-list="films"></div>
+    </div>
+  </section>
+
+  <section id="reels" class="gray">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><p class="eyebrow">Reels</p><h2 class="h-l">Short. Sharp. Shareable.</h2></div>
+        <div class="rail-ctl">
+          <button class="round" data-rail="-1" aria-label="Previous reels"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+          <button class="round" data-rail="1" aria-label="Next reels"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </div>
+      <div class="rail" id="rail" data-list="reels"></div>
+    </div>
+  </section>
+
+  <section id="youtube">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><p class="eyebrow">YouTube</p><h2 class="h-l">Long-form that holds attention.</h2></div>
+        <a class="more" href="#youtube">Visit the channel</a>
+      </div>
+      <div class="grid3" data-list="youtube"></div>
+    </div>
+  </section>
+
+  <section id="travel" class="gray">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><p class="eyebrow">Travel</p><h2 class="h-l">Places, felt in motion.</h2></div>
+      </div>
+      <div class="bento" data-list="travel"></div>
+    </div>
+  </section>
+
+  <section id="stories" class="gray" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><p class="eyebrow">Stories</p><h2 class="h-l">Behind the edit.</h2></div>
+      </div>
+      <div data-list="stories"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="stats">
+        <div><b>[000]+</b><span>videos edited</span></div>
+        <div><b>[00]M</b><span>views on client videos</span></div>
+        <div><b>[00]</b><span>brands and creators</span></div>
+        <div><b>3</b><span>languages: Telugu, Hindi, English</span></div>
+      </div>
+      <div class="logos" aria-label="Client logos (placeholders)"><span>CLIENT</span><span>CLIENT</span><span>CLIENT</span><span>CLIENT</span><span>CLIENT</span></div>
+    </div>
+  </section>
+
+  <section id="services" class="gray">
+    <div class="wrap">
+      <div class="sec-head"><div><p class="eyebrow">Services</p><h2 class="h-l">Everything a video needs.</h2></div></div>
+      <div class="grid3" data-list="services"></div>
+    </div>
+  </section>
+
+  <section id="process">
+    <div class="wrap">
+      <div class="sec-head"><div><p class="eyebrow">Process</p><h2 class="h-l">Simple from start to finish.</h2></div></div>
+      <div class="grid3" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))">
+        <div class="tile alt"><div class="step-n">Step 1</div><h3>Send the footage</h3><p>A Drive link, your script and a reference you like.</p></div>
+        <div class="tile alt"><div class="step-n">Step 2</div><h3>First cut</h3><p>Edit, captions, graphics and sound in [X] days.</p></div>
+        <div class="tile alt"><div class="step-n">Step 3</div><h3>Revisions</h3><p>Your notes, fixed fast. [X] rounds included.</p></div>
+        <div class="tile alt"><div class="step-n">Step 4</div><h3>Delivery</h3><p>Full-quality files, ready for every platform.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="gray">
+    <div class="wrap">
+      <div class="sec-head"><div><p class="eyebrow">Clients</p><h2 class="h-l">In their words.</h2></div></div>
+      <div class="grid3">
+        <figure class="tile" style="margin:0"><blockquote>“[Client quote goes here.]”</blockquote><figcaption class="who"><span class="avatar"></span>[Name], [Company]</figcaption></figure>
+        <figure class="tile" style="margin:0"><blockquote>“[Client quote goes here.]”</blockquote><figcaption class="who"><span class="avatar"></span>[Name], [Company]</figcaption></figure>
+        <figure class="tile" style="margin:0"><blockquote>“[Client quote goes here.]”</blockquote><figcaption class="who"><span class="avatar"></span>[Name], [Company]</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="wrap about">
+      <div class="photo">Your photo</div>
+      <div>
+        <p class="eyebrow">About</p>
+        <h2 class="h-l">Hi, I’m Sunil.</h2>
+        <p class="lead">I’m a video editor and motion designer. I cut films, reels and YouTube videos for doctors, real-estate brands, product launches and creators, in Telugu, Hindi and English.</p>
+        <p class="lead">[A line about how you work, or what you care about in an edit.]</p>
+        <div class="ctas" style="display:flex;gap:28px;margin-top:26px;flex-wrap:wrap"><a class="more" href="#contact">Work with me</a><a class="more" href="#films">See the work</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="gray">
+    <div class="wrap contact">
+      <div>
+        <p class="eyebrow">Contact</p>
+        <h2 class="h-l">Got footage? Let’s talk.</h2>
+        <p class="lead">Tell me about the project and I’ll reply within [X] hours.</p>
+        <div class="direct">
+          <a href="#contact">WhatsApp <span>[YOUR NUMBER]</span></a>
+          <a href="#contact">Email <span>[YOUR EMAIL]</span></a>
+          <a href="#contact">Instagram <span>[@HANDLE]</span></a>
+        </div>
+      </div>
+      <form id="form" class="tile">
+        <div class="row2">
+          <label>Name<input name="name" required autocomplete="name"></label>
+          <label>Email<input name="email" type="email" required autocomplete="email"></label>
+        </div>
+        <div class="row2">
+          <label>Project type<select name="type"><option>Film</option><option>Reels</option><option>YouTube</option><option>Travel</option><option>Something else</option></select></label>
+          <label>Budget<select name="budget"><option>[Range 1]</option><option>[Range 2]</option><option>[Range 3]</option></select></label>
+        </div>
+        <label>Message<textarea name="message" required placeholder="What are we making?"></textarea></label>
+        <button class="btn" type="submit">Send message</button>
+        <p class="sent" id="sent" role="status"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><h4>Work</h4><ul><li><a href="#films">Films</a></li><li><a href="#reels">Reels</a></li><li><a href="#youtube">YouTube</a></li><li><a href="#travel">Travel</a></li></ul></div>
+      <div><h4>Studio</h4><ul><li><a href="#stories">Stories</a></li><li><a href="#services">Services</a></li><li><a href="#process">Process</a></li><li><a href="#about">About</a></li></ul></div>
+      <div><h4>Contact</h4><ul><li><a href="#contact">WhatsApp</a></li><li><a href="#contact">Email</a></li><li><a href="#contact">Instagram</a></li></ul></div>
+      <div><h4>Follow</h4><ul><li><a href="#contact">Instagram</a></li><li><a href="#youtube">YouTube</a></li><li><a href="#contact">LinkedIn</a></li></ul></div>
+    </div>
+    <div class="legal"><span>Copyright © 2026 Sunil Kumar. All rights reserved.</span><span>Made in India</span></div>
+  </div>
+</footer>
+
+<dialog id="player" aria-label="Video player">
+  <div class="dlg-top"><strong id="dlgTitle"></strong>
+    <button class="round" id="dlgClose" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="vbox" id="dlgBox"><span class="play"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#1d1d1f"/></svg></span><span class="ph">Your video plays here</span></div>
+</dialog>
 
 <script>
-const video = document.getElementById('reel');
-const canvas = document.getElementById('gl');
-const stage = document.getElementById('stage');
+// ---- dummy content (swap for real videos later) ----
+const G = {
+  film: ['linear-gradient(135deg,#1d1d1f,#3a3a3c)', 'linear-gradient(135deg,#2c2c2e,#48484a)', 'linear-gradient(135deg,#1c2733,#3a4a5c)', 'linear-gradient(135deg,#2b2320,#4a3b33)', 'linear-gradient(135deg,#202a24,#3b4a40)'],
+  reel: ['linear-gradient(160deg,#ffd5c2,#ff9f7a)', 'linear-gradient(160deg,#c2d9ff,#7fa8ff)', 'linear-gradient(160deg,#d8f5d0,#8fd88a)', 'linear-gradient(160deg,#f6d0f5,#d08ad8)', 'linear-gradient(160deg,#fff1b8,#ffcf4a)', 'linear-gradient(160deg,#c9f1ef,#5fc9c2)'],
+  yt: ['linear-gradient(135deg,#e8e8ed,#c7c7cc)', 'linear-gradient(135deg,#dfe6f5,#aab8d8)', 'linear-gradient(135deg,#f5e6dc,#d8b8a2)'],
+  travel: ['linear-gradient(170deg,#8ec5ff,#2f6fd6)', 'linear-gradient(170deg,#ffd89b,#e08a3c)', 'linear-gradient(170deg,#a8e6cf,#2e9d6e)', 'linear-gradient(170deg,#d4c1ec,#7a5cc0)', 'linear-gradient(170deg,#ffc3a0,#c4566b)']
+};
+const play = '<span class="play"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#1d1d1f"/></svg></span>';
+const box = (o, cls) => `<button class="vbox ${cls}" style="--g:${o.g}" data-title="${o.title}" data-ratio="${cls}" aria-label="Play ${o.title}">${play}<span class="tag">${o.tag}</span><span class="dur">${o.dur}</span></button>`;
+const card = (o, cls) => `<div>${box(o, cls)}<div class="cap"><b>${o.title}</b><span>${o.meta}</span></div></div>`;
+const pad = n => String(n).padStart(2, '0');
+
+const lists = {
+  filmFeature: () => card({ title: 'Featured film', meta: 'Brand film · [Client] · [Year]', tag: 'Film', dur: '2:30', g: 'linear-gradient(135deg,#0b0b0f,#2a2a35 60%,#3d3d52)' }, 'r169'),
+  films: () => [1, 2, 3, 4].map(i => card({ title: `Film ${pad(i)}`, meta: 'Brand film · [Client]', tag: 'Film', dur: `${i + 1}:${pad(10 * i)}`, g: G.film[i % 5] }, 'r169')).join(''),
+  reels: () => Array.from({ length: 10 }, (_, i) => card({ title: `Reel ${pad(i + 1)}`, meta: '[Category] · [Client]', tag: 'Reel', dur: `0:${pad(20 + (i * 7) % 40)}`, g: G.reel[i % 6] }, 'r916')).join(''),
+  youtube: () => Array.from({ length: 6 }, (_, i) => card({ title: `YouTube video ${pad(i + 1)}`, meta: '[Channel] · Long-form edit', tag: 'YouTube', dur: `${8 + i * 3}:${pad((i * 17) % 60)}`, g: G.yt[i % 3] }, 'r169')).join(''),
+  travel: () => [['big', 'Travel 01 · [Place]'], ['', 'Travel 02 · [Place]'], ['', 'Travel 03 · [Place]'], ['wide', 'Travel 04 · [Place]'], ['full', 'Travel 05 · [Place]']]
+    .map(([c, t], i) => `<figure class="${c}">${box({ title: t, tag: 'Travel', dur: `${1 + i}:${pad(i * 12)}`, g: G.travel[i] }, '')}<figcaption>${t}</figcaption></figure>`).join(''),
+  stories: () => [1, 2, 3].map(i => `<article class="story">${box({ title: `Story ${pad(i)}`, tag: 'Story', dur: '1:00', g: G.film[(i + 1) % 5] }, 'r169')}
+      <div><p class="eyebrow">Story ${pad(i)}</p><h3 class="h-l" style="font-size:clamp(26px,3vw,36px)">[Project name]</h3>
+      <dl><div><dt>The brief</dt><dd>[What the client needed.]</dd></div><div><dt>The edit</dt><dd>[How you cut it: pacing, graphics, sound.]</dd></div><div><dt>The result</dt><dd>[Views, leads or what changed.]</dd></div></dl></div></article>`).join(''),
+  services: () => [
+    ['Video editing', 'Story-first cuts for films, reels and long-form.', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>'],
+    ['Motion graphics', 'Titles, callouts and animated explainers.', '<circle cx="8" cy="12" r="4"/><path d="M14 8h7M14 12h5M14 16h7"/>'],
+    ['Colour grading', 'A consistent, cinematic look across every shot.', '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/>'],
+    ['Sound design', 'Music, effects and clean, levelled voice.', '<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/>'],
+    ['Captions & subtitles', 'Styled captions in Telugu, Hindi and English.', '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 14h4M13 14h4M7 10h10"/>'],
+    ['Thumbnails & covers', 'Covers that earn the click.', '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>']
+  ].map(([t, d, p]) => `<div class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg><h3>${t}</h3><p>${d}</p></div>`).join('')
+};
+document.querySelectorAll('[data-list]').forEach(el => { el.innerHTML = lists[el.dataset.list](); });
+
+// ---- dummy player ----
+const dlg = document.getElementById('player'), dlgBox = document.getElementById('dlgBox');
+document.addEventListener('click', e => {
+  const b = e.target.closest('main .vbox'); if (!b) return;
+  document.getElementById('dlgTitle').textContent = b.dataset.title;
+  dlgBox.className = 'vbox ' + (b.dataset.ratio || 'r169');
+  dlgBox.style.setProperty('--g', b.style.getPropertyValue('--g'));
+  dlg.showModal();
+});
+document.getElementById('dlgClose').onclick = () => dlg.close();
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+
+// ---- reels rail arrows, mobile menu, form ----
+const rail = document.getElementById('rail');
+document.querySelectorAll('[data-rail]').forEach(b => b.onclick = () => rail.scrollBy({ left: b.dataset.rail * rail.clientWidth * 0.8, behavior: 'smooth' }));
+const nav = document.getElementById('gnav'), menuBtn = document.getElementById('menuBtn');
+menuBtn.onclick = () => menuBtn.setAttribute('aria-expanded', nav.classList.toggle('open'));
+nav.querySelectorAll('ul a').forEach(a => a.onclick = () => { nav.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); });
+// shortcut: form is not connected to email yet; hook it to Formspree/EmailJS before going live
+document.getElementById('form').onsubmit = e => { e.preventDefault(); document.getElementById('sent').textContent = 'Thanks! (This form is not connected yet.)'; e.target.reset(); };
+
+// ---- hero: sound toggle ----
+const video = document.getElementById('reel'), canvas = document.getElementById('gl');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-setTimeout(() => document.body.classList.add('ready'), 60); // timeout, not rAF: rAF is paused in background tabs
-
-// Sound toggle: the same file plays muted in the background, this unmutes it
 const soundBtn = document.getElementById('sound');
-soundBtn.addEventListener('click', () => {
-  video.muted = !video.muted;
-  if (!video.muted) video.play();
+soundBtn.onclick = () => {
+  video.muted = !video.muted; if (!video.muted) video.play();
   soundBtn.setAttribute('aria-pressed', String(!video.muted));
   document.getElementById('soundLabel').textContent = video.muted ? 'Sound off' : 'Sound on';
   document.getElementById('wave').setAttribute('opacity', video.muted ? '.3' : '1');
-});
+};
 
-// Smooth scroll (Lenis) driven by GSAP's clock, so scroll and animations share one frame
-if (!reduce && window.Lenis && window.gsap) {
-  gsap.registerPlugin(ScrollTrigger);
-  const lenis = new Lenis({ lerp: 0.075, anchors: true });
-  lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add(t => lenis.raf(t * 1000));
-  gsap.ticker.lagSmoothing(0);
-
-  // hero overlay drifts up and fades; the footage itself never moves
-  gsap.to('.ui', { yPercent: -12, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: '60% top', scrub: true } });
-  // the hero footage slowly sinks into black as the reels rise over it (scrub: 1.5 = a soft lag behind the scroll)
-  gsap.to('.dim', { opacity: 0.96, ease: 'power1.inOut',
-    scrollTrigger: { trigger: '#work', start: 'top 75%', end: () => `+=${innerHeight * 1.4}`, scrub: 1.5 } });
-
-  gsap.from('.work h2 .line > span', { yPercent: 110, duration: 1.4, ease: 'expo.out', stagger: 0.12,
-    scrollTrigger: { trigger: '.work h2', start: 'top 80%' } });
-
-  gsap.utils.toArray('.card').forEach(card => {
-    const v = card.querySelector('video');
-    gsap.from(card, { y: 140, opacity: 0, scale: 0.96, duration: 1.6, ease: 'expo.out',
-      scrollTrigger: { trigger: card, start: 'top 90%' } });
-    // footage inside each card drifts against the scroll for depth
-    gsap.fromTo(v, { yPercent: -5 }, { yPercent: 5, ease: 'none',
-      scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: true } });
-    // only cards on screen play
-    ScrollTrigger.create({ trigger: card, start: 'top bottom', end: 'bottom top',
-      onToggle: st => st.isActive ? v.play() : v.pause() });
-  });
-} else {
-  document.querySelectorAll('.card video').forEach(v => { v.autoplay = true; v.play(); });
-}
-
-// WebGL: the video as a texture, with a soft ripple + colour split around a moving cursor
+// ---- hero: WebGL video with a soft ripple + colour split around a moving cursor ----
 const gl = canvas.getContext('webgl', { antialias: false, alpha: false });
 if (gl && !reduce) {
   const vs = `attribute vec2 p; varying vec2 uv; void main(){ uv = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }`;
@@ -217,43 +456,36 @@ if (gl && !reduce) {
   const prog = gl.createProgram();
   gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs));
   gl.linkProgram(prog); gl.useProgram(prog);
-
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(prog, 'p');
   gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
   for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
                         [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]])
     gl.texParameteri(gl.TEXTURE_2D, k, v);
-
   const U = n => gl.getUniformLocation(prog, n);
   const u = { res: U('res'), vid: U('vid'), mouse: U('mouse'), strength: U('strength'), time: U('time') };
-
   const resize = () => {
     const dpr = Math.min(devicePixelRatio, 1.5); // capped so laptops stay cool
     canvas.width = Math.round(canvas.clientWidth * dpr); canvas.height = Math.round(canvas.clientHeight * dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);
   };
   addEventListener('resize', resize); resize();
-
-  // target follows the pointer; drawn point and strength ease behind it, so it only ripples while moving
-  const target = { x: .5, y: .5 }, m = { x: .5, y: .5 }; let strength = 0, ready = false;
+  const target = { x: .5, y: .5 }, m = { x: .5, y: .5 }; let strength = 0, ready = false, onScreen = true;
+  new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(canvas); // stop drawing once the hero is scrolled past
   addEventListener('pointermove', e => {
     const r = canvas.getBoundingClientRect();
     target.x = (e.clientX - r.left) / r.width; target.y = 1 - (e.clientY - r.top) / r.height;
   });
-
   const frame = t => {
-    if (video.readyState >= 2) {
+    if (onScreen && video.readyState >= 2) {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video);
       if (!ready) { ready = true; document.documentElement.classList.add('gl'); }
       const px = m.x, py = m.y;
       m.x += (target.x - m.x) * .08; m.y += (target.y - m.y) * .08;
-      const speed = Math.hypot(m.x - px, m.y - py);
-      strength += (Math.min(speed * 60, 1) - strength) * .06;
+      strength += (Math.min(Math.hypot(m.x - px, m.y - py) * 60, 1) - strength) * .06;
       gl.uniform2f(u.res, canvas.width, canvas.height);
       gl.uniform2f(u.vid, video.videoWidth, video.videoHeight);
       gl.uniform2f(u.mouse, m.x, m.y);
