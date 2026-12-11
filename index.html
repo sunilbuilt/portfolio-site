@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunil Kumar · Video editor &amp; motion designer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lenis@1.3.30/dist/lenis.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
+<style>
+  :root { --ink: #111; --cream: #FBF6F0; --lime: #9BE15D; --ease: cubic-bezier(.16,1,.3,1); }
+  * { box-sizing: border-box; }
+  html.lenis { height: auto; } .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  html, body { margin: 0; background: var(--ink); color: var(--cream); font-family: Inter, system-ui, sans-serif; }
+
+  /* the footage stays pinned full-screen behind the whole page; everything else scrolls over it */
+  .stage { position: fixed; inset: 0; overflow: hidden; z-index: 0; }
+  .dim { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+  /* no z-index here: a stacking context would cut the overlay's difference blend off from the footage */
+  .hero { position: relative; height: 100vh; height: 100svh; }
+  .stage video, .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .stage canvas { opacity: 0; transition: opacity .6s; }
+  .gl .stage canvas { opacity: 1; }
+
+  /* overlays use difference blend so they read on the cream and the black frames */
+  .ui { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: difference; color: #fff; }
+  .ui a, .ui button { pointer-events: auto; }
+  nav { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 28px clamp(20px, 4vw, 56px); font-size: 15px; }
+  nav .name { font-weight: 600; letter-spacing: -.01em; }
+  nav .links { display: flex; gap: clamp(16px, 3vw, 36px); }
+  nav a { color: inherit; text-decoration: none; }
+  .bottom { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; padding: 28px clamp(20px, 4vw, 56px); font-size: 15px; }
+  .tag { max-width: 340px; line-height: 1.45; }
+  .scroll { font-size: 13px; letter-spacing: .18em; }
+  button.sound { font: inherit; color: inherit; background: none; border: 1px solid currentColor; border-radius: 999px; min-height: 44px; padding: 0 18px; cursor: pointer; display: flex; align-items: center; gap: 10px; white-space: nowrap; flex: none; }
+  .tag { flex: 1 1 auto; min-width: 0; }
+
+  /* line reveal on load */
+  .line { display: block; overflow: hidden; }
+  .line > span { display: inline-block; }
+  .hero .line > span { transform: translateY(110%); transition: transform 1.2s var(--ease); }
+  .ready .hero .line > span { transform: none; }
+  .ready .d1 > span { transition-delay: .15s; } .ready .d2 > span { transition-delay: .3s; } .ready .d3 > span { transition-delay: .45s; }
+
+  .work { position: relative; z-index: 1; padding: 30vh clamp(20px, 4vw, 56px) 40vh; }
+  .work h2 { font-weight: 500; font-size: clamp(48px, 8vw, 120px); letter-spacing: -.045em; line-height: .95; margin: 0 auto; max-width: 900px; }
+  .grid { max-width: 900px; margin: 16vh auto 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 5vw, 72px); align-items: start; }
+  .card:nth-child(even) { margin-top: 24vh; }
+  .card.wide { grid-column: 1 / -1; }
+  .frame { position: relative; aspect-ratio: 9 / 16; border-radius: 24px; overflow: hidden; background: #000; box-shadow: 0 40px 100px rgba(0,0,0,.45); }
+  .wide .frame { aspect-ratio: 16 / 9; }
+  .frame video { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.12); }
+  .meta { display: flex; justify-content: space-between; gap: 16px; margin-top: 16px; font-size: 15px; }
+  .meta .cat { color: rgba(251,246,240,.65); }
+
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } .card:nth-child(even) { margin-top: 0; } nav .links { display: none; } .tag { max-width: 220px; font-size: 14px; } .scroll { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .hero .line > span { transform: none; transition: none; } }
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+  <video id="reel" src="media/hero.mp4" poster="media/hero-poster.jpg" autoplay muted loop playsinline preload="auto"></video>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="dim"></div>
+</div>
+
+<header class="hero">
+    <div class="ui">
+      <nav>
+        <span class="name line"><span>Sunil Kumar</span></span>
+        <span class="links">
+          <a class="line d1" href="#work"><span>Work</span></a>
+          <a class="line d2" href="#about"><span>About</span></a>
+          <a class="line d3" href="#contact"><span>Contact</span></a>
+        </span>
+      </nav>
+      <div class="bottom">
+        <p class="tag" style="margin:0">
+          <span class="line d1"><span>Video editor &amp; motion designer.</span></span>
+          <span class="line d2"><span>Reels, launch films and ads.</span></span>
+        </p>
+        <span class="scroll line d3"><span>SCROLL</span></span>
+        <button class="sound" id="sound" aria-pressed="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path id="wave" d="M16 9a4 4 0 0 1 0 6" opacity=".3"/></svg>
+          <span id="soundLabel">Sound off</span>
+        </button>
+      </div>
+    </div>
+</header>
+
+<section class="work" id="work">
+  <h2><span class="line"><span>Selected</span></span><span class="line"><span>work</span></span></h2>
+  <div class="grid">
+    <article class="card">
+      <div class="frame"><video src="media/work/brand-1.mp4" poster="media/work/brand-1.jpg" muted loop playsinline preload="metadata"></video></div>
+      <div class="meta"><span>[Client] · Brand reel</span><span class="cat">Brand reel</span></div>
+    </article>
+    <article class="card">
+      <div class="frame"><video src="media/work/app-renting.mp4" poster="media/work/app-renting.jpg" muted loop playsinline preload="metadata"></video></div>
+      <div class="meta"><span>[Client] · Renting</span><span class="cat">Crypto reel</span></div>
+    </article>
+    <article class="card">
+      <div class="frame"><video src="media/work/app-wall.mp4" poster="media/work/app-wall.jpg" muted loop playsinline preload="metadata"></video></div>
+      <div class="meta"><span>[Client] · Wall</span><span class="cat">Crypto reel</span></div>
+    </article>
+    <article class="card">
+      <div class="frame"><video src="media/work/app-bottom.mp4" poster="media/work/app-bottom.jpg" muted loop playsinline preload="metadata"></video></div>
+      <div class="meta"><span>[Client] · Bottom</span><span class="cat">Crypto reel</span></div>
+    </article>
+    <article class="card">
+      <div class="frame"><video src="media/work/app-heist.mp4" poster="media/work/app-heist.jpg" muted loop playsinline preload="metadata"></video></div>
+      <div class="meta"><span>[Client] · Heist</span><span class="cat">Crypto reel</span></div>
+    </article>
+    <article class="card">
+      <div class="frame"><video src="media/work/app-dip.mp4" poster="media/work/app-dip.jpg" muted loop playsinline preload="metadata"></video></div>
+      <div class="meta"><span>[Client] · Dip</span><span class="cat">Crypto reel</span></div>
+    </article>
+    <article class="card">
+      <div class="frame"><video src="media/work/app-sale.mp4" poster="media/work/app-sale.jpg" muted loop playsinline preload="metadata"></video></div>
+      <div class="meta"><span>[Client] · Sale</span><span class="cat">Crypto reel</span></div>
+    </article>
+    <article class="card">
+      <div class="frame"><video src="media/work/app-builders.mp4" poster="media/work/app-builders.jpg" muted loop playsinline preload="metadata"></video></div>
+      <div class="meta"><span>[Client] · Builders</span><span class="cat">Crypto reel</span></div>
+    </article>
+    <article class="card">
+      <div class="frame"><video src="media/work/app-maker.mp4" poster="media/work/app-maker.jpg" muted loop playsinline preload="metadata"></video></div>
+      <div class="meta"><span>[Client] · Maker</span><span class="cat">Crypto reel</span></div>
+    </article>
+    <article class="card">
+      <div class="frame"><video src="media/work/app-moon.mp4" poster="media/work/app-moon.jpg" muted loop playsinline preload="metadata"></video></div>
+      <div class="meta"><span>[Client] · Moon</span><span class="cat">Crypto reel</span></div>
+    </article>
+    <article class="card wide">
+      <div class="frame"><video src="media/work/app-hero.mp4" poster="media/work/app-hero.jpg" muted loop playsinline preload="metadata"></video></div>
+      <div class="meta"><span>[Client] · Product film</span><span class="cat">Product film</span></div>
+    </article>
+  </div>
+</section>
+
+<script>
+const video = document.getElementById('reel');
+const canvas = document.getElementById('gl');
+const stage = document.getElementById('stage');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+setTimeout(() => document.body.classList.add('ready'), 60); // timeout, not rAF: rAF is paused in background tabs
+
+// Sound toggle: the same file plays muted in the background, this unmutes it
+const soundBtn = document.getElementById('sound');
+soundBtn.addEventListener('click', () => {
+  video.muted = !video.muted;
+  if (!video.muted) video.play();
+  soundBtn.setAttribute('aria-pressed', String(!video.muted));
+  document.getElementById('soundLabel').textContent = video.muted ? 'Sound off' : 'Sound on';
+  document.getElementById('wave').setAttribute('opacity', video.muted ? '.3' : '1');
+});
+
+// Smooth scroll (Lenis) driven by GSAP's clock, so scroll and animations share one frame
+if (!reduce && window.Lenis && window.gsap) {
+  gsap.registerPlugin(ScrollTrigger);
+  const lenis = new Lenis({ lerp: 0.075, anchors: true });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add(t => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+
+  // hero overlay drifts up and fades; the footage itself never moves
+  gsap.to('.ui', { yPercent: -12, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: '60% top', scrub: true } });
+  // the hero footage slowly sinks into black as the reels rise over it (scrub: 1.5 = a soft lag behind the scroll)
+  gsap.to('.dim', { opacity: 0.96, ease: 'power1.inOut',
+    scrollTrigger: { trigger: '#work', start: 'top 75%', end: () => `+=${innerHeight * 1.4}`, scrub: 1.5 } });
+
+  gsap.from('.work h2 .line > span', { yPercent: 110, duration: 1.4, ease: 'expo.out', stagger: 0.12,
+    scrollTrigger: { trigger: '.work h2', start: 'top 80%' } });
+
+  gsap.utils.toArray('.card').forEach(card => {
+    const v = card.querySelector('video');
+    gsap.from(card, { y: 140, opacity: 0, scale: 0.96, duration: 1.6, ease: 'expo.out',
+      scrollTrigger: { trigger: card, start: 'top 90%' } });
+    // footage inside each card drifts against the scroll for depth
+    gsap.fromTo(v, { yPercent: -5 }, { yPercent: 5, ease: 'none',
+      scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: true } });
+    // only cards on screen play
+    ScrollTrigger.create({ trigger: card, start: 'top bottom', end: 'bottom top',
+      onToggle: st => st.isActive ? v.play() : v.pause() });
+  });
+} else {
+  document.querySelectorAll('.card video').forEach(v => { v.autoplay = true; v.play(); });
+}
+
+// WebGL: the video as a texture, with a soft ripple + colour split around a moving cursor
+const gl = canvas.getContext('webgl', { antialias: false, alpha: false });
+if (gl && !reduce) {
+  const vs = `attribute vec2 p; varying vec2 uv; void main(){ uv = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }`;
+  const fs = `precision highp float;
+    uniform sampler2D tex; uniform vec2 res, vid, mouse; uniform float strength, time;
+    varying vec2 uv;
+    vec2 cover(vec2 u){ float rs = res.x / res.y, rv = vid.x / vid.y;
+      vec2 s = rs > rv ? vec2(1., rv / rs) : vec2(rs / rv, 1.); return (u - .5) * s + .5; }
+    void main(){
+      vec2 asp = vec2(res.x / res.y, 1.);
+      vec2 d = (uv - mouse) * asp; float dist = length(d);
+      float fall = smoothstep(.32, 0., dist);
+      float wave = sin(dist * 38. - time * 5.) * .5 + .5;
+      vec2 off = normalize(d + 1e-5) / asp * fall * strength * (.55 + .45 * wave) * .035;
+      float sp = fall * strength * .005;
+      float r = texture2D(tex, cover(uv - off * 1.25) + vec2(sp, 0.)).r;
+      float g = texture2D(tex, cover(uv - off)).g;
+      float b = texture2D(tex, cover(uv - off * .75) - vec2(sp, 0.)).b;
+      gl_FragColor = vec4(r, g, b, 1.);
+    }`;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(prog); gl.useProgram(prog);
+
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'p');
+  gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+                        [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]])
+    gl.texParameteri(gl.TEXTURE_2D, k, v);
+
+  const U = n => gl.getUniformLocation(prog, n);
+  const u = { res: U('res'), vid: U('vid'), mouse: U('mouse'), strength: U('strength'), time: U('time') };
+
+  const resize = () => {
+    const dpr = Math.min(devicePixelRatio, 1.5); // capped so laptops stay cool
+    canvas.width = Math.round(canvas.clientWidth * dpr); canvas.height = Math.round(canvas.clientHeight * dpr);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+  };
+  addEventListener('resize', resize); resize();
+
+  // target follows the pointer; drawn point and strength ease behind it, so it only ripples while moving
+  const target = { x: .5, y: .5 }, m = { x: .5, y: .5 }; let strength = 0, ready = false;
+  addEventListener('pointermove', e => {
+    const r = canvas.getBoundingClientRect();
+    target.x = (e.clientX - r.left) / r.width; target.y = 1 - (e.clientY - r.top) / r.height;
+  });
+
+  const frame = t => {
+    if (video.readyState >= 2) {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video);
+      if (!ready) { ready = true; document.documentElement.classList.add('gl'); }
+      const px = m.x, py = m.y;
+      m.x += (target.x - m.x) * .08; m.y += (target.y - m.y) * .08;
+      const speed = Math.hypot(m.x - px, m.y - py);
+      strength += (Math.min(speed * 60, 1) - strength) * .06;
+      gl.uniform2f(u.res, canvas.width, canvas.height);
+      gl.uniform2f(u.vid, video.videoWidth, video.videoHeight);
+      gl.uniform2f(u.mouse, m.x, m.y);
+      gl.uniform1f(u.strength, strength);
+      gl.uniform1f(u.time, t / 1000);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
