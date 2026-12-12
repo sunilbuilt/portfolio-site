@@ -107,8 +107,10 @@
   /* highlights gallery, after Apple's "Get the highlights": one big card at a time, the next one peeking,
      dots that stretch into a filling bar while it plays, then a slide to the next card */
   .hl { --edge: max(clamp(18px, 4vw, 48px), calc((100vw - 1320px) / 2 + 48px)); overflow: hidden; }
-  .hl-track { display: flex; gap: 20px; padding-inline: var(--edge); transition: transform 1s cubic-bezier(.65, 0, .35, 1); }
-  .hl-card { position: relative; flex: 0 0 calc(100vw - 2 * var(--edge)); aspect-ratio: 2 / 1; max-height: 76vh; border-radius: 28px; overflow: hidden; background: #111; color: #fff; }
+  .hl-track { position: relative; display: flex; gap: 20px; padding-inline: var(--edge); overflow-x: auto; scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--edge); overscroll-behavior-x: contain; scrollbar-width: none; }
+  .hl-track::-webkit-scrollbar { display: none; }
+  .hl-card { position: relative; flex: 0 0 calc(100vw - 2 * var(--edge)); aspect-ratio: 2 / 1; max-height: 76vh; border-radius: 28px; overflow: hidden; background: #111; color: #fff; scroll-snap-align: start; }
   .hl-card.vbox { border-radius: 28px; background: linear-gradient(90deg, rgba(0,0,0,.55), transparent 60%), var(--g); }
   .hl-card.vbox::before { inset: 26px; } .hl-card.vbox:hover::before { inset: 32px; }
   .hl-card .clip, .hl-card .dur { top: 38px; } .hl-card .clip { left: 44px; } .hl-card .dur { right: 44px; }
@@ -117,6 +119,9 @@
     font: 700 clamp(20px, 2vw, 28px)/1.22 var(--display); letter-spacing: -.02em; text-align: left; pointer-events: none; }
   .hl-cap .sf { font-size: 1.25em; display: block; margin-bottom: .1em; }
   .hl-reel .vbox { position: absolute; right: 16%; top: 7%; height: 86%; width: auto; border-radius: 16px; }
+  .stack > section { position: sticky; background: var(--paper); padding-bottom: clamp(60px, 8vw, 110px); transform-origin: 50% calc(100% - 50vh); }
+  .stack > section + section { border-radius: 28px 28px 0 0; box-shadow: 0 -20px 60px rgba(0, 0, 0, .1); }
+  .stack > section::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #000; opacity: var(--shade, 0); pointer-events: none; }
   .hl-nav { display: flex; justify-content: center; gap: 14px; margin-top: 30px; }
   .hl-dots { display: flex; align-items: center; height: 56px; padding: 0 12px; border-radius: 999px; background: #e9e8e6; }
   .hl-dots button { height: 56px; padding: 0 6px; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
@@ -258,6 +263,7 @@
     </div>
   </section>
 
+  <div class="stack"><!-- cascade: each section slides over the one before -->
   <section id="films">
     <div class="wrap">
       <div class="label mono"><span>(01) Films</span><span>Brand &amp; short films</span></div>
@@ -289,6 +295,8 @@
     </div>
     <div class="hl" data-hl="travel"></div>
   </section>
+
+  </div>
 
   <section id="stories" class="wrap">
     <div class="label mono"><span>(05) Stories</span><span>Behind the edit</span></div>
@@ -449,18 +457,24 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.querySelectorAll('.hl').forEach(root => {
   const track = root.querySelector('.hl-track'), cards = [...track.children], dots = [...root.querySelectorAll('.hl-dots button')], pp = root.querySelector('.hl-pp');
   let i = 0, t = 0, playing = !reduceMotion, inView = false, last = performance.now();
-  const go = n => {
-    i = (n + cards.length) % cards.length; t = 0;
-    track.style.transform = `translateX(${cards[0].offsetLeft - cards[i].offsetLeft}px)`;
+  const step = () => cards[1].offsetLeft - cards[0].offsetLeft;
+  const mark = n => {
+    i = n; t = 0;
     dots.forEach((d, k) => { d.classList.toggle('on', k === i); d.setAttribute('aria-selected', k === i); d.querySelector('i').style.width = '0'; });
   };
+  const go = (n, how = reduceMotion ? 'auto' : 'smooth') => {
+    mark((n + cards.length) % cards.length);
+    track.scrollTo({ left: i * step(), behavior: how });
+  };
+  // a swipe moves the track; the dots follow whichever card is in front
+  track.addEventListener('scroll', () => { const k = Math.round(track.scrollLeft / step()); if (k !== i) mark(k); }, { passive: true });
   const setPP = () => { pp.innerHTML = playing ? ICON.pause : ICON.play; pp.setAttribute('aria-label', playing ? 'Pause gallery' : 'Play gallery'); };
   dots.forEach((d, k) => d.onclick = () => go(k));
   pp.onclick = () => { playing = !playing; setPP(); };
   // a peeking card slides in first; only the card in front opens the player
   track.addEventListener('click', e => { const k = cards.indexOf(e.target.closest('.hl-card')); if (k > -1 && k !== i) { e.stopPropagation(); go(k); } });
   new IntersectionObserver(([en]) => { inView = en.isIntersecting; }, { threshold: .5 }).observe(root);
-  addEventListener('resize', () => { const keep = t; go(i); t = keep; });
+  addEventListener('resize', () => { const keep = t; go(i, 'auto'); t = keep; });
   const tick = now => {
     const dt = now - last; last = now;
     if (playing && inView && !dlg.open) {
@@ -469,8 +483,20 @@ document.querySelectorAll('.hl').forEach(root => {
     }
     requestAnimationFrame(tick);
   };
-  go(0); setPP(); requestAnimationFrame(tick);
+  mark(0); setPP(); requestAnimationFrame(tick);
 });
+
+// ---- cascade: each work section sticks once its bottom is reached, the next slides over and it sinks back ----
+const stackEl = document.querySelector('.stack'), stack = [...stackEl.children];
+const pin = () => stack.forEach(sec => { sec.style.top = Math.min(0, innerHeight - sec.offsetHeight) + 'px'; });
+pin(); addEventListener('resize', pin);
+if (window.gsap && !reduceMotion) {
+  gsap.registerPlugin(ScrollTrigger);
+  // positions from the normal flow (sticky never moves it), so they stay right while a section is stuck
+  const arrive = k => stackEl.getBoundingClientRect().top + scrollY + stack.slice(0, k).reduce((h, sec) => h + sec.offsetHeight, 0);
+  stack.slice(0, -1).forEach((sec, k) => gsap.to(sec, { scale: .94, '--shade': .16, ease: 'none',
+    scrollTrigger: { start: () => arrive(k + 1) - innerHeight, end: () => arrive(k + 1), scrub: true, invalidateOnRefresh: true } }));
+}
 
 // ---- form ----
 // shortcut: form is not connected to email yet; hook it to Formspree/EmailJS before going live
