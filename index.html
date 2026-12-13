@@ -71,6 +71,7 @@
   .statement p { margin: 0; font-size: clamp(17px, 1.5vw, 21px); color: var(--ink2); max-width: 520px; }
 
   /* glimpse strip (after a reference site's "what you'll learn"): rounded 16:9 clips drift left forever, hover pauses */
+  .glimpse { padding-top: clamp(40px, 4vw, 64px); } /* sits right under the intro line, no heading of its own for now */
   .marquee { overflow: hidden; }
   .mq-track { display: flex; gap: 20px; width: max-content; animation: mq 70s linear infinite; }
   .marquee:hover .mq-track { animation-play-state: paused; }
@@ -241,14 +242,9 @@
   <section class="statement wrap">
     <div class="label mono"><span>(00) Intro</span><span>Video editor &amp; motion designer</span></div>
     <h1>I cut stories people <span class="sf">don’t</span> scroll past.</h1>
-    <div class="cols">
-      <span class="mono">Films · Reels · YouTube · Travel</span>
-      <p>From raw footage to the final frame: story, pacing, motion graphics, colour and sound. Telugu, Hindi and English.</p>
-    </div>
   </section>
 
   <section class="glimpse" aria-label="A glimpse of my edits">
-    <h2 class="h-sec wrap">a glimpse of my <span class="sf">edits</span></h2>
     <div class="marquee"><div class="mq-track"></div></div>
   </section>
 
