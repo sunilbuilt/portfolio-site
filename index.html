@@ -70,14 +70,14 @@
   .statement .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; margin-top: 56px; color: var(--muted); }
   .statement p { margin: 0; font-size: clamp(17px, 1.5vw, 21px); color: var(--ink2); max-width: 520px; }
 
-  /* category index: the menu, as huge rows */
-  .index a { display: grid; grid-template-columns: 70px minmax(0, 1fr) auto 40px; align-items: baseline; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--line); transition: color .3s, padding .5s cubic-bezier(.16,1,.3,1); }
-  .index a:first-child { border-top: 1px solid var(--line); }
-  .index .t { font: 500 clamp(30px, 4.2vw, 60px)/1.15 var(--display); letter-spacing: -.05em; transition: font-weight .2s; }
-  .index a:hover .t { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.02em; }
-  .index .count { font: 500 15px var(--display); }
-  .index a:hover { color: var(--accent); padding-left: 18px; }
-  .index .mono { color: var(--muted); } .index a:hover .mono { color: var(--accent); }
+  /* glimpse strip (after a reference site's "what you'll learn"): rounded 16:9 clips drift left forever, hover pauses */
+  .marquee { overflow: hidden; }
+  .mq-track { display: flex; gap: 20px; width: max-content; animation: mq 70s linear infinite; }
+  .marquee:hover .mq-track { animation-play-state: paused; }
+  .mq-track .vbox { flex: none; width: clamp(300px, 34.7vw, 500px); border-radius: 16px; }
+  @keyframes mq { to { transform: translateX(calc(-50% - 10px)); } } /* the set is doubled: half the track + half a gap = one seamless loop */
+  @media (prefers-reduced-motion: reduce) { .mq-track { animation: none; } }
+
 
   /* dummy clip: black-and-white grade, monitor corners, clip name + timecode */
   .vbox { position: relative; display: block; width: 100%; border: 0; padding: 0; overflow: hidden; cursor: pointer; border-radius: 2px; background: var(--g, #1c1c1c); color: #fff; text-align: left; }
@@ -204,10 +204,8 @@
   @media (max-width: 640px) {
     .statement h1, .h-sec, .about h2, .contact h2 { white-space: normal; }
     .row2 { grid-template-columns: 1fr; }
-    .index a { grid-template-columns: 40px minmax(0, 1fr) 30px; } .index a .count { display: none; }
     .frame-lines { inset: 76px 14px 76px; }
     .track { grid-template-columns: minmax(0, 1fr); } .playhead { display: none; }
-    .index .t { font-size: 7.4vw; }
   }
 </style>
 </head>
@@ -249,16 +247,11 @@
     </div>
   </section>
 
-  <section class="wrap" aria-label="Work index">
-    <div class="label mono"><span>(—) Index</span><span>Pick a category</span></div>
-    <div class="index">
-      <a href="#films"><span class="mono">01</span><span class="t">Films</span><span class="mono count">05 projects</span><span class="mono">↘</span></a>
-      <a href="#reels"><span class="mono">02</span><span class="t">Reels</span><span class="mono count">06 projects</span><span class="mono">↘</span></a>
-      <a href="#youtube"><span class="mono">03</span><span class="t">YouTube</span><span class="mono count">05 projects</span><span class="mono">↘</span></a>
-      <a href="#travel"><span class="mono">04</span><span class="t">Travel</span><span class="mono count">05 projects</span><span class="mono">↘</span></a>
-      <a href="#stories"><span class="mono">05</span><span class="t">Stories</span><span class="mono count">03 projects</span><span class="mono">↘</span></a>
-    </div>
+  <section class="glimpse" aria-label="A glimpse of my edits">
+    <h2 class="h-sec wrap">a glimpse of my <span class="sf">edits</span></h2>
+    <div class="marquee"><div class="mq-track"></div></div>
   </section>
+
 
   <div class="stack"><!-- cascade: each section slides over the one before -->
   <section id="films">
@@ -424,6 +417,12 @@ const HL = {
 const NAME = { films: 'Film', reels: 'Reel', youtube: 'Video', travel: 'Travel' };
 const ICON = { pause: '<svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M1 0h4v16H1zM9 0h4v16H9z" fill="currentColor"/></svg>',
                play: '<svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M1 0l13 8-13 8z" fill="currentColor"/></svg>' };
+{ // glimpse strip: one mixed set, then a hidden copy so the loop never shows a seam
+  const set = ['Film', 'Reel', 'Video', 'Travel', 'Film', 'Reel', 'Video', 'Travel'].map((t, i) =>
+    box({ title: `${t} ${pad(i + 1)}`, clip: `GLIMPSE_${pad(i + 1)}`, dur: '00:00:30:00', g: G[(i * 3) % G.length] }, 'r169')).join('');
+  document.querySelector('.mq-track').innerHTML = set + set.replaceAll('<button', '<button tabindex="-1" aria-hidden="true"');
+}
+
 document.querySelectorAll('[data-hl]').forEach(root => {
   const key = root.dataset.hl;
   const cards = HL[key].map((d, i) => {
@@ -531,7 +530,7 @@ if (window.gsap && !reduce) {
   gsap.registerPlugin(ScrollTrigger);
   gsap.to(dim, { opacity: 1, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: `${FADE_END * 100}% top`, scrub: 0.6 } });
   gsap.to('.hero-bar, .frame-lines', { opacity: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: '30% top', scrub: true } });
-  gsap.utils.toArray('.statement h1, .statement .cols, .label, .h-sec, .index a, .hl, .story, .nums, .clients, .svc, .track, .quotes figure, .about > *, .contact h2, .contact .mail, .contact-grid > *').forEach(el =>
+  gsap.utils.toArray('.statement h1, .statement .cols, .label, .h-sec, .hl, .story, .nums, .clients, .svc, .track, .quotes figure, .about > *, .contact h2, .contact .mail, .contact-grid > *').forEach(el =>
     gsap.from(el, { y: 60, opacity: 0, duration: 1.3, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 92%' } }));
 } else {
   addEventListener('scroll', () => { dim.style.opacity = progress(); }, { passive: true });
