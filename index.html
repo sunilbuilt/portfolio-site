@@ -118,7 +118,7 @@
     font: 500 clamp(20px, 2vw, 28px)/1.2 var(--display); letter-spacing: -.035em; text-align: left; pointer-events: none; }
   .hl-reel .vbox { position: absolute; right: 16%; top: 7%; height: 86%; width: auto; border-radius: 16px; }
   .stack > section { position: sticky; background: var(--paper); padding-bottom: clamp(60px, 8vw, 110px); transform-origin: 50% calc(100% - 50vh); }
-  .stack > section + section { border-radius: 28px 28px 0 0; box-shadow: 0 -1px 0 rgba(255, 255, 255, .16), 0 -30px 80px rgba(0, 0, 0, .9); }
+  .stack > section + section { box-shadow: 0 -120px 120px var(--paper); } /* soft feathered top edge, no line, no corners */
   .stack > section::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #000; opacity: var(--shade, 0); pointer-events: none; }
   .hl-nav { display: flex; justify-content: center; gap: 14px; margin-top: 30px; }
   .hl-dots { display: flex; align-items: center; height: 56px; padding: 0 12px; border-radius: 999px; background: #1d1d1f; }
@@ -486,7 +486,7 @@ if (window.gsap && !reduceMotion) {
   gsap.registerPlugin(ScrollTrigger);
   // positions from the normal flow (sticky never moves it), so they stay right while a section is stuck
   const arrive = k => stackEl.getBoundingClientRect().top + scrollY + stack.slice(0, k).reduce((h, sec) => h + sec.offsetHeight, 0);
-  stack.slice(0, -1).forEach((sec, k) => gsap.to(sec, { scale: .94, '--shade': .55, ease: 'none',
+  stack.slice(0, -1).forEach((sec, k) => gsap.to(sec, { '--shade': 1, ease: 'power1.in',
     scrollTrigger: { start: () => arrive(k + 1) - innerHeight, end: () => arrive(k + 1), scrub: true, invalidateOnRefresh: true } }));
 }
 
