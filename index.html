@@ -6,17 +6,17 @@
 <title>Sunil Kumar · Video editor &amp; motion designer</title>
 <meta name="description" content="Films, reels, YouTube and travel edits by Sunil Kumar, video editor and motion designer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<!-- Playfair is the red serif word; Inter is only the fallback where Helvetica Neue is missing -->
+<!-- Playfair is the green serif word; Inter is only the fallback where Helvetica Neue is missing -->
 <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,700;1,700&family=Playfair+Display:ital,wght@1,900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
 <style>
-  /* editorial type: Helvetica Neue Regular / Bold / Bold Italic + one red fashion-serif italic word */
+  /* editorial type: Helvetica Neue Regular / Bold / Bold Italic + one green fashion-serif italic word */
   @font-face { font-family: HN; font-weight: 400; src: local("HelveticaNeue"), local("Helvetica Neue"); }
   @font-face { font-family: HN; font-weight: 700; src: local("HelveticaNeue-Bold"), local("Helvetica Neue Bold"); }
   @font-face { font-family: HN; font-weight: 700; font-style: italic; src: local("HelveticaNeue-BoldItalic"), local("Helvetica Neue Bold Italic"); }
-  /* dark palette after Apple's product pages: black page, white type, one red (names kept: --ink = text, --paper = page) */
-  :root { --ink: #f5f5f7; --ink2: #b4b4b9; --paper: #000; --grey: #000; --muted: #86868b; --line: #2a2a2d; --red: #e8303b;
+  /* dark palette after Apple's product pages: black page, white type, one green (names kept: --ink = text, --paper = page) */
+  :root { --ink: #f5f5f7; --ink2: #b4b4b9; --paper: #000; --grey: #000; --muted: #86868b; --line: #2a2a2d; --accent: #89d343; /* the green of his intro film (eye, "I'm") */
           --display: HN, Inter, Arial, sans-serif; --body: HN, Inter, Arial, sans-serif; --cond: var(--display); --mono: var(--cond);
           --serif: "Playfair Display", Didot, "Bodoni 72", Georgia, serif; }
   * { box-sizing: border-box; }
@@ -25,19 +25,18 @@
   a { color: inherit; text-decoration: none; }
   h1, h2, h3 { margin: 0; font-family: var(--display); font-weight: 700; letter-spacing: -.035em; line-height: 1.06; }
   .w4 { font-weight: 400; }
-  /* the red serif word, as on a magazine cover */
-  .sf { font-family: var(--serif); font-style: italic; font-weight: 900; color: var(--red); letter-spacing: -.02em; }
+  /* the green serif word, as on a magazine cover */
+  .sf { font-family: var(--serif); font-style: italic; font-weight: 900; color: var(--accent); letter-spacing: -.02em; }
   .mono { font: 400 15px/1.5 var(--body); }
   .label span:first-child { font: 700 15px var(--cond); color: var(--ink); }
   .wrap { max-width: 1320px; margin: 0 auto; padding-inline: clamp(18px, 4vw, 48px); } /* inline only: sections keep their top padding */
-  .red { color: var(--red); }
+  .accent { color: var(--accent); }
   main { position: relative; z-index: 1; }
   section { padding: clamp(90px, 12vw, 160px) 0 0; }
   .label { display: flex; justify-content: space-between; gap: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--line); color: var(--muted); margin-bottom: 40px; }
-  /* section titles: small bold lowercase line over one huge red serif word */
-  .h-sec { text-align: center; margin-bottom: clamp(36px, 5vw, 64px); }
-  .h-sec .k { display: block; font: 700 clamp(20px, 2.4vw, 34px)/1 var(--display); letter-spacing: -.035em; }
-  .h-sec .sf { display: block; font-size: clamp(72px, 12vw, 180px); line-height: .9; padding: .02em .12em .08em; }
+  /* section titles: one line, one size: Helvetica Neue Bold with the last word in the green serif */
+  .h-sec { text-align: center; margin-bottom: clamp(36px, 5vw, 64px); font: 700 clamp(40px, 6vw, 92px)/1.1 var(--display); letter-spacing: -.035em; white-space: nowrap; }
+  .h-sec .sf { font-size: 1.12em; padding-right: .06em; }
 
   /* the intro film is pinned behind everything; the site rises over it while it fades to black */
   .stage { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: var(--paper); }
@@ -50,7 +49,7 @@
   .top { position: fixed; inset: 0 0 auto; z-index: 50; mix-blend-mode: difference; color: #fff; }
   .top .wrap { font-weight: 400; display: flex; justify-content: space-between; align-items: center; gap: 18px; height: 64px; }
   .top nav { display: flex; gap: clamp(12px, 2.4vw, 30px); }
-  .top nav a:hover, .top .hire:hover { color: var(--red); }
+  .top nav a:hover, .top .hire:hover { color: var(--accent); }
   .top.solid { mix-blend-mode: normal; background: var(--paper); color: var(--ink); border-bottom: 1px solid var(--line); } /* once the film is gone, stop text running under the bar */
 
   /* hero overlay: camera-monitor frame lines + controls */
@@ -62,7 +61,7 @@
   .hero-bar .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; height: 72px; mix-blend-mode: difference; color: #fff; }
   .snd { font: 400 15px var(--body); color: inherit; background: none; border: 0; cursor: pointer; min-height: 44px; padding: 0; }
   .snd:hover { text-decoration: underline; }
-  .hint { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); background: var(--red); color: #fff; padding: 10px 18px; border-radius: 999px; font: 700 14px var(--body); opacity: 0; transition: opacity .4s; pointer-events: none; white-space: nowrap; }
+  .hint { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); background: var(--accent); color: #000; padding: 10px 18px; border-radius: 999px; font: 700 14px var(--body); opacity: 0; transition: opacity .4s; pointer-events: none; white-space: nowrap; }
   .hint.on { opacity: 1; }
 
   /* intro statement */
@@ -78,8 +77,8 @@
   .index .t { font: 400 clamp(30px, 4.2vw, 60px)/1.15 var(--display); letter-spacing: -.03em; transition: font-weight .2s; }
   .index a:hover .t { font-family: var(--serif); font-style: italic; font-weight: 900; }
   .index .count { font: 700 15px var(--cond); }
-  .index a:hover { color: var(--red); padding-left: 18px; }
-  .index .mono { color: var(--muted); } .index a:hover .mono { color: var(--red); }
+  .index a:hover { color: var(--accent); padding-left: 18px; }
+  .index .mono { color: var(--muted); } .index a:hover .mono { color: var(--accent); }
 
   /* dummy clip: black-and-white grade, monitor corners, clip name + timecode */
   .vbox { position: relative; display: block; width: 100%; border: 0; padding: 0; overflow: hidden; cursor: pointer; border-radius: 2px; background: var(--g, #1c1c1c); color: #fff; text-align: left; }
@@ -91,9 +90,9 @@
   .vbox .clip, .vbox .dur { position: absolute; top: 22px; font: 700 12px var(--cond); letter-spacing: .04em; opacity: .75; }
   .vbox .clip { left: 26px; } .vbox .dur { right: 26px; }
   .vbox .play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); transition: transform .4s cubic-bezier(.16,1,.3,1), color .3s; }
-  .vbox:hover .play { transform: translate(-50%, -50%) scale(1.25); color: var(--red); }
+  .vbox:hover .play { transform: translate(-50%, -50%) scale(1.25); color: var(--accent); }
   .vbox .bar { position: absolute; left: 26px; right: 26px; bottom: 22px; height: 1px; background: rgba(255,255,255,.3); }
-  .vbox .bar::after { content: ""; position: absolute; left: 0; top: -1px; height: 3px; width: 0; background: var(--red); transition: width 1.2s cubic-bezier(.16,1,.3,1); }
+  .vbox .bar::after { content: ""; position: absolute; left: 0; top: -1px; height: 3px; width: 0; background: var(--accent); transition: width 1.2s cubic-bezier(.16,1,.3,1); }
   .vbox:hover .bar::after { width: 100%; }
   .r169 { aspect-ratio: 16 / 9; } .r916 { aspect-ratio: 9 / 16; } .r45 { aspect-ratio: 4 / 5; } .r11 { aspect-ratio: 1; }
   .meta { display: flex; justify-content: space-between; gap: 16px; margin-top: 14px; }
@@ -102,7 +101,7 @@
 
 
   .arrow { font: 400 18px var(--body); color: var(--ink); background: none; border: 1px solid var(--line); min-width: 54px; min-height: 44px; cursor: pointer; }
-  .arrow:hover { border-color: var(--red); color: var(--red); }
+  .arrow:hover { border-color: var(--accent); color: var(--accent); }
 
   /* highlights gallery, after Apple's "Get the highlights": one big card at a time, the next one peeking,
      dots that stretch into a filling bar while it plays, then a slide to the next card */
@@ -117,7 +116,7 @@
   .hl-card .bar { left: 44px; right: 44px; bottom: 38px; }
   .hl-cap { position: absolute; z-index: 1; left: clamp(30px, 4.4vw, 64px); top: 50%; transform: translateY(-50%); max-width: 330px;
     font: 700 clamp(20px, 2vw, 28px)/1.22 var(--display); letter-spacing: -.02em; text-align: left; pointer-events: none; }
-  .hl-cap .sf { font-size: 1.25em; display: block; margin-bottom: .1em; }
+  .hl-cap .sf { font-size: 1.12em; }
   .hl-reel .vbox { position: absolute; right: 16%; top: 7%; height: 86%; width: auto; border-radius: 16px; }
   .stack > section { position: sticky; background: var(--paper); padding-bottom: clamp(60px, 8vw, 110px); transform-origin: 50% calc(100% - 50vh); }
   .stack > section + section { border-radius: 28px 28px 0 0; box-shadow: 0 -1px 0 rgba(255, 255, 255, .16), 0 -30px 80px rgba(0, 0, 0, .9); }
@@ -136,7 +135,7 @@
   .story { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); padding: 40px 0; border-top: 1px solid var(--line); }
   .story h3 { font-size: clamp(24px, 2.4vw, 34px); margin: 8px 0 24px; }
   .story dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin: 0; }
-  .story dt { color: var(--red); font: 700 15px var(--cond); } .story dd { margin: 6px 0 0; color: var(--ink2); }
+  .story dt { color: var(--accent); font: 700 15px var(--cond); } .story dd { margin: 6px 0 0; color: var(--ink2); }
 
   /* numbers, services */
   .nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); }
@@ -149,16 +148,16 @@
   .svc { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 12px; padding: 26px 0; border-bottom: 1px solid var(--line); }
   .svc h3 { font-size: clamp(20px, 1.8vw, 24px); }
   .svc p { margin: 8px 0 0; color: var(--muted); }
-  .svc .mono { color: var(--red); padding-top: 4px; font: 700 16px var(--cond); }
+  .svc .mono { color: var(--accent); padding-top: 4px; font: 700 16px var(--cond); }
 
   /* process: an edit timeline */
   .track { position: relative; display: grid; grid-template-columns: 1fr 1.6fr 1.2fr .8fr; gap: 6px; margin-top: 30px; }
   .ruler { display: flex; justify-content: space-between; color: var(--muted); padding-bottom: 10px; border-bottom: 1px dashed #3a3a3d; }
-  .clipb { padding: 16px; min-height: 120px; background: #141415; border-top: 3px solid var(--c, var(--red)); }
+  .clipb { padding: 16px; min-height: 120px; background: #141415; border-top: 3px solid var(--c, var(--accent)); }
   .clipb h3 { font: 700 24px var(--cond); margin-top: 6px; }
   .clipb p { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
-  .playhead { position: absolute; top: -40px; bottom: -10px; left: 21.9%; width: 1px; background: var(--red); }
-  .playhead::before { content: ""; position: absolute; top: 0; left: -6px; border: 6px solid transparent; border-top: 8px solid var(--red); }
+  .playhead { position: absolute; top: -40px; bottom: -10px; left: 21.9%; width: 1px; background: var(--accent); }
+  .playhead::before { content: ""; position: absolute; top: 0; left: -6px; border: 6px solid transparent; border-top: 8px solid var(--accent); }
 
   /* quotes, about, contact */
   .quotes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 4vw, 56px); }
@@ -166,29 +165,29 @@
   .quotes figcaption { margin-top: 18px; color: var(--muted); }
   .about { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 5vw, 80px); align-items: end; }
   .photo { position: relative; aspect-ratio: 4 / 5; background: linear-gradient(170deg, #1d1d1f, #0b0b0c); display: flex; align-items: flex-end; padding: 26px; color: var(--muted); }
-  .about h2 { font-size: clamp(34px, 4.4vw, 60px); margin-bottom: 18px; }
-  .about h2 .sf, .contact h2 .sf { font-size: 1.5em; line-height: .95; padding-right: .08em; }
+  .about h2 { font-size: clamp(40px, 6vw, 92px); margin-bottom: 18px; }
+  .about h2, .contact h2 { white-space: nowrap; } .about h2 .sf, .contact h2 .sf { font-size: 1.12em; padding-right: .06em; }
   .about p { color: var(--ink2); font-size: clamp(17px, 1.5vw, 21px); max-width: 620px; }
   .contact h2 { font-size: clamp(44px, 7vw, 104px); line-height: 1.02; }
-  .contact .mail { display: inline-block; margin-top: 28px; font: 700 clamp(22px, 2.4vw, 32px) var(--display); border-bottom: 2px solid var(--red); padding-bottom: 4px; }
-  .contact .mail:hover { color: var(--red); }
+  .contact .mail { display: inline-block; margin-top: 28px; font: 700 clamp(22px, 2.4vw, 32px) var(--display); border-bottom: 2px solid var(--accent); padding-bottom: 4px; }
+  .contact .mail:hover { color: var(--accent); }
   .contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(24px, 5vw, 80px); margin-top: 70px; }
   .socials a { display: flex; justify-content: space-between; padding: 18px 0; border-bottom: 1px solid var(--line); }
-  .socials a:hover { color: var(--red); }
+  .socials a:hover { color: var(--accent); }
   form { display: grid; gap: 22px; }
   label { display: grid; gap: 4px; color: var(--muted); }
   input, select, textarea { font: 18px var(--body); color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid #3a3a3d; padding: 10px 0; border-radius: 0; }
   select option { background: var(--paper); }
-  input:focus, select:focus, textarea:focus { outline: none; border-bottom-color: var(--red); }
+  input:focus, select:focus, textarea:focus { outline: none; border-bottom-color: var(--accent); }
   textarea { min-height: 110px; resize: vertical; }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
   .send { justify-self: start; font: 700 16px var(--body); border-radius: 999px; color: #000; background: var(--ink); border: 0; padding: 0 28px; min-height: 52px; cursor: pointer; }
-  .send:hover { background: var(--red); color: #fff; }
-  .sent { color: var(--red); min-height: 1.5em; }
+  .send:hover { background: var(--accent); color: #000; }
+  .sent { color: var(--accent); min-height: 1.5em; }
 
   footer { position: relative; z-index: 1; margin-top: clamp(90px, 12vw, 160px); border-top: 1px solid var(--line); }
   footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 22px; padding-bottom: 28px; color: var(--muted); }
-  footer a:hover { color: var(--red); }
+  footer a:hover { color: var(--accent); }
 
   /* player dialog */
   dialog { border: 0; padding: 0; background: transparent; max-width: min(1100px, 92vw); width: 100%; color: var(--ink); }
@@ -205,7 +204,7 @@
     .track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 640px) {
-    .statement h1 { white-space: normal; }
+    .statement h1, .h-sec, .about h2, .contact h2 { white-space: normal; }
     .row2 { grid-template-columns: 1fr; }
     .index a { grid-template-columns: 40px minmax(0, 1fr) 30px; } .index a .count { display: none; }
     .frame-lines { inset: 76px 14px 76px; }
@@ -267,7 +266,7 @@
   <section id="films">
     <div class="wrap">
       <div class="label mono"><span>(01) Films</span><span>Brand &amp; short films</span></div>
-      <h2 class="h-sec"><span class="k">brand &amp; short</span><span class="sf">films</span></h2>
+      <h2 class="h-sec">brand &amp; short <span class="sf">films</span></h2>
     </div>
     <div class="hl" data-hl="films"></div>
   </section>
@@ -275,7 +274,7 @@
   <section id="reels">
     <div class="wrap">
       <div class="label mono"><span>(02) Reels</span><span>Vertical · 9:16</span></div>
-      <h2 class="h-sec"><span class="k">vertical, 9:16</span><span class="sf">reels</span></h2>
+      <h2 class="h-sec">vertical, 9:16 <span class="sf">reels</span></h2>
     </div>
     <div class="hl" data-hl="reels"></div>
   </section>
@@ -283,7 +282,7 @@
   <section id="youtube">
     <div class="wrap">
       <div class="label mono"><span>(03) YouTube</span><span>Long-form</span></div>
-      <h2 class="h-sec"><span class="k">long-form</span><span class="sf">youtube</span></h2>
+      <h2 class="h-sec">long-form <span class="sf">youtube</span></h2>
     </div>
     <div class="hl" data-hl="youtube"></div>
   </section>
@@ -291,7 +290,7 @@
   <section id="travel">
     <div class="wrap">
       <div class="label mono"><span>(04) Travel</span><span>Places in motion</span></div>
-      <h2 class="h-sec"><span class="k">places in motion</span><span class="sf">travel</span></h2>
+      <h2 class="h-sec">places in motion <span class="sf">travel</span></h2>
     </div>
     <div class="hl" data-hl="travel"></div>
   </section>
@@ -300,7 +299,7 @@
 
   <section id="stories" class="wrap">
     <div class="label mono"><span>(05) Stories</span><span>Behind the edit</span></div>
-    <h2 class="h-sec"><span class="k">behind the edit</span><span class="sf">stories</span></h2>
+    <h2 class="h-sec">behind the edit <span class="sf">stories</span></h2>
     <div data-list="stories"></div>
   </section>
 
@@ -346,7 +345,7 @@
     <div class="about">
       <div class="photo mono">Your photo</div>
       <div>
-        <h2>Hi, I’m<br><span class="sf">Sunil.</span></h2>
+        <h2>Hi, I’m <span class="sf">Sunil.</span></h2>
         <p>I’m a video editor and motion designer. I cut films, reels and YouTube videos for doctors, real-estate brands, product launches and creators, in Telugu, Hindi and English.</p>
         <p>[A line about how you work, or what you care about in an edit.]</p>
       </div>
@@ -355,7 +354,7 @@
 
   <section id="contact" class="wrap contact">
     <div class="label mono"><span>(11) Contact</span><span>Available for projects</span></div>
-    <h2>Let’s<br><span class="sf">talk.</span></h2>
+    <h2>Let’s <span class="sf">talk.</span></h2>
     <a class="mail" href="#contact">[your@email.com]</a>
     <div class="contact-grid">
       <div class="socials mono">
@@ -404,7 +403,7 @@ const card = (o, cls) => `<div>${box(o, cls)}<div class="meta"><b>${o.title}</b>
 
 const lists = {
   stories: () => [1, 2, 3].map(i => `<article class="story">${box({ title: `Story ${pad(i)}`, clip: `STORY_${pad(i)}`, dur: '00:01:00:00', g: G[(i + 6) % G.length] }, 'r169')}
-      <div><span class="mono red">Story ${pad(i)}</span><h3>[Project name]</h3>
+      <div><span class="mono accent">Story ${pad(i)}</span><h3>[Project name]</h3>
       <dl class="mono"><div><dt>The brief</dt><dd>[What the client needed.]</dd></div><div><dt>The edit</dt><dd>[Pacing, graphics, sound.]</dd></div><div><dt>The result</dt><dd>[Views, leads, what changed.]</dd></div></dl></div></article>`).join(''),
   services: () => [['Video editing', 'Story-first cuts for films, reels and long-form.'], ['Motion graphics', 'Titles, callouts and animated explainers.'],
     ['Colour grading', 'A consistent, cinematic look across every shot.'], ['Sound design', 'Music, effects and clean, levelled voice.'],
@@ -431,7 +430,7 @@ document.querySelectorAll('[data-hl]').forEach(root => {
   const key = root.dataset.hl;
   const cards = HL[key].map((d, i) => {
     const title = `${NAME[key]} ${pad(i + 1)}`, g = G[(i * 2 + key.length) % G.length];
-    const cap = `<span class="hl-cap"><span class="sf">${key === 'films' && !i ? 'Featured.' : title + '.'}</span>${d}</span>`;
+    const cap = `<span class="hl-cap"><span class="sf">${key === 'films' && !i ? 'Featured.' : title + '.'}</span> ${d}</span>`;
     if (key === 'reels') return `<div class="hl-card hl-reel">${cap}${box({ title, clip: `R${pad(i + 1)}`, dur: `00:00:${pad(24 + i * 6)}`, g }, 'r916')}</div>`;
     return `<button class="vbox hl-card" style="--g:${g}" data-title="${title}" data-ratio="r169" aria-label="Play ${title}">${cap}<span class="clip">${{ films: 'A00', youtube: 'YT_', travel: 'TRV_' }[key]}${pad(i + 1)}</span><span class="dur">00:0${i + 2}:${pad(i * 13 % 60)}:00</span>${tri}<span class="bar"></span></button>`;
   });
