@@ -199,14 +199,17 @@
   .finale-bg::after { content: ""; position: absolute; inset: 0; opacity: .22; mix-blend-mode: overlay; pointer-events: none; /* film grain */
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
   .finale::before { content: ""; position: absolute; inset: 0 0 auto; height: 45%; z-index: 1; pointer-events: none; background: linear-gradient(var(--paper) 15%, transparent); } /* unscaled fade: the stretched glow never shows a hard top edge */
-  .finale .wrap { position: relative; z-index: 2; width: 100%; }
+  .finale .wrap { position: relative; z-index: 3; width: 100%; } /* text sits above his cut-out (z 2) */
   .finale-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 40px; padding-bottom: 56px; }
   .finale small { display: block; color: rgba(0,0,0,.45); font-size: 15px; margin-bottom: 10px; }
-  .finale h2 { font-size: clamp(44px, 7vw, 104px); white-space: nowrap; }
+  .finale h2 { font-size: clamp(40px, 5vw, 76px); white-space: nowrap; } /* leaves the middle of the glow free for his cut-out */
+  /* his cut-out (Gemini still -> Flow turn, keyed to B&W WebM/HEVC with alpha) stands on the footer line like the reference */
+  .finale-person { position: absolute; z-index: 2; left: 64%; bottom: 76px; height: min(74vh, 720px); aspect-ratio: 9 / 16; transform: translateX(-50%); pointer-events: none; }
+  .finale-person video { width: 100%; height: 100%; display: block; object-fit: contain; }
   .finale h2 .sf { color: var(--pop); }
   .finale-links { display: grid; gap: 4px; font-size: 17px; } .finale-links b { font-weight: 500; margin-bottom: 6px; }
   .finale-links a { color: var(--pop); } .finale-links a:hover { color: #111; }
-  .finale footer { position: relative; z-index: 2; margin: 0; border-top: 1px solid rgba(0,0,0,.14); } .finale footer .wrap { color: rgba(0,0,0,.55); } .finale footer a:hover { color: var(--pop); }
+  .finale footer { position: relative; z-index: 3; margin: 0; border-top: 1px solid rgba(0,0,0,.14); } .finale footer .wrap { color: rgba(0,0,0,.55); } .finale footer a:hover { color: var(--pop); }
   footer { position: relative; z-index: 1; margin-top: clamp(90px, 12vw, 160px); border-top: 1px solid var(--line); }
   footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 22px; padding-bottom: 28px; color: var(--muted); }
   footer a:hover { color: var(--accent); }
@@ -392,6 +395,7 @@
 
 <section class="finale green" aria-label="Closing">
   <div class="finale-clip"><div class="finale-bg"></div></div>
+  <div class="finale-person"><video id="me" muted playsinline preload="auto" poster="media/profile/profile-poster.png" aria-label="Sunil Kumar"></video></div>
   <div class="wrap finale-body">
     <div><small>Got a project in mind?</small><h2>Let’s make it <span class="sf">move.</span></h2></div>
     <div class="finale-links"><b>Find me</b><a href="#contact">Instagram</a><a href="#contact">YouTube</a><a href="#contact">LinkedIn</a><a href="#contact">WhatsApp</a></div>
@@ -524,6 +528,21 @@ if (window.gsap && !reduceMotion) {
     scrollTrigger: { start: () => arrive(k + 1) - innerHeight, end: () => arrive(k + 1), scrub: true, invalidateOnRefresh: true } }));
 }
 
+// ---- his cut-out: plays the turn once when the closing panel is in view, then loops the calm 4-12 s hold ----
+{
+  const me = document.getElementById('me'), foot = document.querySelector('.finale footer');
+  // alpha video: Safari needs HEVC-with-alpha, Chromium/Firefox need VP9-with-alpha
+  const safari = /Apple/.test(navigator.vendor) && me.canPlayType('video/mp4; codecs="hvc1"');
+  me.src = safari ? 'media/profile/profile.mov' : 'media/profile/profile.webm';
+  const place = () => { me.parentElement.style.bottom = foot.offsetHeight + 'px'; };
+  place(); addEventListener('resize', place);
+  const LOOP_FROM = 4, LOOP_TO = 11.9; // the file is turn (0-8 s) + the 4-8 s hold reversed, so 4 s and 12 s are the same frame
+  const watch = () => { if (me.currentTime >= LOOP_TO) me.currentTime = LOOP_FROM; me.requestVideoFrameCallback ? me.requestVideoFrameCallback(watch) : requestAnimationFrame(watch); };
+  me.addEventListener('ended', () => { me.currentTime = LOOP_FROM; me.play(); });
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) me.addEventListener('loadeddata', () => { me.currentTime = 8; }, { once: true });
+  else new IntersectionObserver((es, io) => { if (es[0].isIntersecting) { me.play().catch(() => {}); watch(); io.disconnect(); } }, { threshold: .6 }).observe(document.querySelector('.finale'));
+}
+
 // ---- form ----
 // shortcut: form is not connected to email yet; hook it to Formspree/EmailJS before going live
 document.getElementById('form').onsubmit = e => { e.preventDefault(); document.getElementById('sent').textContent = 'Thanks! (This form is not connected yet.)'; e.target.reset(); };
@@ -570,7 +589,8 @@ if (window.gsap && !reduce) {
   // closing glow: starts stretched tall and see-through, settles into place as the panel scrolls in (the reference's footer move)
   gsap.timeline({ scrollTrigger: { trigger: '.finale', start: 'top bottom', end: 'bottom bottom', scrub: 0.8 } })
     .fromTo('.finale-bg', { scaleY: 2.2 }, { scaleY: 1, ease: 'none', duration: 1 }, 0)
-    .fromTo('.finale-bg', { opacity: 0 }, { opacity: 1, ease: 'power1.out', duration: .35 }, 0); // full strength early, so it never looks muddy grey
+    .fromTo('.finale-bg', { opacity: 0 }, { opacity: 1, ease: 'power1.out', duration: .35 }, 0) // full strength early, so it never looks muddy grey
+    .fromTo('.finale-person', { y: 80, opacity: 0 }, { y: 0, opacity: 1, ease: 'power2.out', duration: .6 }, .2); // he rises with the glow
   gsap.from('.finale-body > *', { y: 40, opacity: 0, duration: 2, ease: 'power2.out', stagger: .2, scrollTrigger: { trigger: '.finale-body', start: 'top 90%' } });
   gsap.utils.toArray('.statement .cols, :not(.statement) > .label, .h-sec, .hl, .story, .nums, .clients, .svc, .track, .quotes figure, .about > *, .contact h2, .contact .mail, .contact-grid > *').forEach(el =>
     gsap.from(el, { y: 60, opacity: 0, duration: 1.3, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 92%' } }));
