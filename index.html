@@ -246,7 +246,7 @@
   /* ---- About = the reference's man: a dark stage, him huge under a spotlight; the camera starts close on his face and pulls out
      as you scroll, the title rises out of masks, his head turns across and he puts on sunglasses (scroll scrubs the Flow clip),
      then he dims and the text comes in over him. The pointer moves him and the light in depth. ---- */
-  .me-stage { height: 330vh; padding: 0; position: relative; }
+  .me-stage { height: 440vh; padding: 0; position: relative; }
   .me-pin { position: sticky; top: 0; height: 100vh; overflow: hidden; background: #000; }
   .me-cam { position: absolute; inset: 0; transform-origin: 52% 24%; will-change: transform; }
   .me-light { position: absolute; inset: -10%; pointer-events: none;
@@ -265,6 +265,7 @@
   .me-text { position: absolute; left: clamp(18px, 4vw, 48px); top: 22vh; width: min(380px, 27vw); } /* text on the left, clear of him */
   .me-text p { margin: 0 0 18px; color: var(--ink); font-size: clamp(18px, 1.55vw, 23px); line-height: 1.4; }
   .me-text p + p { color: var(--ink2); }
+  .me-text .w { display: inline-block; } /* each word fades up and blurs on its own (filter needs a box) */
   .finale h2 .sf { color: var(--pop); }
   .finale-links { display: grid; gap: 4px; font-size: 17px; } .finale-links b { font-weight: 500; margin-bottom: 6px; }
   .finale-links a { color: var(--pop); } .finale-links a:hover { color: #111; }
@@ -671,13 +672,23 @@ if (window.gsap && !reduceMotion) {
   const loop = t => { if (on) { draw(t); requestAnimationFrame(loop); } };
   new IntersectionObserver(es => { const vis = es[0].isIntersecting; if (vis && !on) { on = true; requestAnimationFrame(loop); } on = vis; }).observe(stage);
   if (window.gsap && !reduce) {
+    const words = []; // split the about text into word spans for the reading reveal
+    document.querySelectorAll('.me-text p').forEach(p => {
+      p.replaceChildren(...p.textContent.trim().split(/\s+/).flatMap((t, i) => {
+        const w = document.createElement('span'); w.className = 'w'; w.textContent = t; words.push(w); return i ? [' ', w] : [w];
+      }));
+    });
+    gsap.set(words, { opacity: .25 });
     gsap.timeline({ scrollTrigger: { trigger: stage, start: 'top top', end: 'bottom bottom', scrub: 0.8 } })
       .fromTo('.me-cam', { scale: 2.3 }, { scale: 1, ease: 'power2.inOut', duration: .45 }, 0)      // close on his face -> pull out
       .to(st, { f: N - 1, ease: 'none', duration: .78 }, .04)                                         // the turn, then the sunglasses
       .from('.me-hi small', { opacity: 0, y: 14, duration: .1 }, .22)
       .from('.me-title .ln > span', { yPercent: 110, ease: 'power3.out', duration: .2, stagger: .06 }, .26) // the title rises out of its masks
       .to(st, { dim: 1, ease: 'power1.inOut', duration: .14 }, .8)                                     // he sinks back...
-      .from('.me-text p', { opacity: 0, y: 30, ease: 'power2.out', duration: .12, stagger: .05 }, .82); // ...and the words come over him
+      .from('.me-text', { opacity: 0, duration: .06 }, .82)                                          // ...the text arrives dim over him
+      .to(words, { keyframes: [{ opacity: .6, filter: 'blur(7px)', duration: .03 }, { opacity: 1, filter: 'blur(0px)', duration: .03 }],
+                   ease: 'none', stagger: .45 / words.length }, .86)                                    // then lights up word by word, through a soft blur
+      .to({}, { duration: .08 });                                                                       // a beat to read it all before the page moves on
     gsap.to('.me-person canvas', { scale: 1.03, duration: 6, ease: 'sine.inOut', yoyo: true, repeat: -1 }); // he breathes: slow zoom in / out
   }
 }
