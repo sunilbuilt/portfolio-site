@@ -204,8 +204,11 @@
   .finale small { display: block; color: rgba(0,0,0,.45); font-size: 15px; margin-bottom: 10px; }
   .finale h2 { font-size: clamp(40px, 5vw, 76px); white-space: nowrap; } /* leaves the middle of the glow free for his cut-out */
   /* his cut-out (Gemini still -> Flow turn, keyed to B&W WebM/HEVC with alpha) stands on the footer line like the reference */
-  .finale-person { position: absolute; z-index: 2; left: 64%; bottom: 76px; height: min(74vh, 720px); aspect-ratio: 9 / 16; transform: translateX(-50%); pointer-events: none; }
-  .finale-person video { width: 100%; height: 100%; display: block; object-fit: contain; }
+  .finale-person { position: absolute; z-index: 2; left: 64%; bottom: 76px; height: min(74vh, 720px); aspect-ratio: 9 / 16; translate: -50% 0; pointer-events: none; isolation: isolate; clip-path: inset(-60% -60% 0 -60%); } /* clean cut at the footer line: nothing (shadow, zoom) spills below */
+  .finale-person video { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; } /* decodes only; the lit canvas shows him */
+  .finale-person canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transform-origin: 50% 100%; will-change: transform, filter; }
+  .finale-halo { position: absolute; left: -35%; right: -35%; top: -8%; height: 70%; z-index: -1; border-radius: 50%; filter: blur(40px);
+    background: radial-gradient(closest-side, rgba(137, 211, 67, .55), rgba(137, 211, 67, .18) 55%, transparent); } /* the light behind him */
   .finale h2 .sf { color: var(--pop); }
   .finale-links { display: grid; gap: 4px; font-size: 17px; } .finale-links b { font-weight: 500; margin-bottom: 6px; }
   .finale-links a { color: var(--pop); } .finale-links a:hover { color: #111; }
@@ -395,7 +398,7 @@
 
 <section class="finale green" aria-label="Closing">
   <div class="finale-clip"><div class="finale-bg"></div></div>
-  <div class="finale-person"><video id="me" muted playsinline preload="auto" poster="media/profile/profile-poster.png" aria-label="Sunil Kumar"></video></div>
+  <div class="finale-person"><div class="finale-halo"></div><video id="me" muted playsinline preload="auto" aria-hidden="true"></video><canvas id="me-lit" width="720" height="1280" role="img" aria-label="Sunil Kumar"></canvas></div>
   <div class="wrap finale-body">
     <div><small>Got a project in mind?</small><h2>Let’s make it <span class="sf">move.</span></h2></div>
     <div class="finale-links"><b>Find me</b><a href="#contact">Instagram</a><a href="#contact">YouTube</a><a href="#contact">LinkedIn</a><a href="#contact">WhatsApp</a></div>
@@ -528,19 +531,58 @@ if (window.gsap && !reduceMotion) {
     scrollTrigger: { start: () => arrive(k + 1) - innerHeight, end: () => arrive(k + 1), scrub: true, invalidateOnRefresh: true } }));
 }
 
-// ---- his cut-out: plays the turn once when the closing panel is in view, then loops the calm 4-12 s hold ----
+// ---- his cut-out: the keyed B&W turn (0-8 s) then a calm loop (4-12 s), drawn into a canvas so a moving key light,
+//      a far-side shadow and a green rim light only him; mouse parallax + a slow zoom in/out give it depth ----
 {
-  const me = document.getElementById('me'), foot = document.querySelector('.finale footer');
+  const me = document.getElementById('me'), cv = document.getElementById('me-lit'), ctx = cv.getContext('2d');
+  const wrap = cv.parentElement, halo = wrap.querySelector('.finale-halo'), foot = document.querySelector('.finale footer'), finale = document.querySelector('.finale');
   // alpha video: Safari needs HEVC-with-alpha, Chromium/Firefox need VP9-with-alpha
   const safari = /Apple/.test(navigator.vendor) && me.canPlayType('video/mp4; codecs="hvc1"');
   me.src = safari ? 'media/profile/profile.mov' : 'media/profile/profile.webm';
-  const place = () => { me.parentElement.style.bottom = foot.offsetHeight + 'px'; };
+  const still = new Image(); still.src = 'media/profile/profile-poster.png'; // shown until the video has a frame
+  const place = () => { wrap.style.bottom = foot.offsetHeight + 'px'; };
   place(); addEventListener('resize', place);
-  const LOOP_FROM = 4, LOOP_TO = 11.9; // the file is turn (0-8 s) + the 4-8 s hold reversed, so 4 s and 12 s are the same frame
-  const watch = () => { if (me.currentTime >= LOOP_TO) me.currentTime = LOOP_FROM; me.requestVideoFrameCallback ? me.requestVideoFrameCallback(watch) : requestAnimationFrame(watch); };
+  const LOOP_FROM = 4, LOOP_TO = 11.9; // the file is the turn + the 4-8 s hold reversed, so 4 s and 12 s are the same frame
   me.addEventListener('ended', () => { me.currentTime = LOOP_FROM; me.play(); });
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) me.addEventListener('loadeddata', () => { me.currentTime = 8; }, { once: true });
-  else new IntersectionObserver((es, io) => { if (es[0].isIntersecting) { me.play().catch(() => {}); watch(); io.disconnect(); } }, { threshold: .6 }).observe(document.querySelector('.finale'));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let mx = 0, my = 0, sx = 0, sy = 0, on = false;
+  addEventListener('pointermove', e => { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; });
+  const W = cv.width, H = cv.height;
+  const draw = t => {
+    if (me.currentTime >= LOOP_TO) me.currentTime = LOOP_FROM;
+    sx += (mx - sx) * .05; sy += (my - sy) * .05; // eased pointer
+    const src = me.readyState >= 2 ? me : still;
+    ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, W, H);
+    if (src === still && !still.complete) return;
+    ctx.drawImage(src, 0, 0, W, H);
+    // key light: drifts slowly across the top and leans toward the pointer, so the light angle keeps changing
+    const k = reduce ? 0 : Math.sin(t / 1000 * .32), lx = (.5 + .42 * k + .18 * sx) * W, ly = (.1 + .06 * Math.cos(t / 1000 * .23)) * H;
+    ctx.globalCompositeOperation = 'source-atop'; // paint only where he is
+    let g = ctx.createRadialGradient(lx, ly, 0, lx, ly, H * .75);
+    g.addColorStop(0, 'rgba(255,255,255,.34)'); g.addColorStop(.45, 'rgba(255,255,255,.08)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // the far side falls into shadow: depth
+    const fx = W - lx, fy = H * .85;
+    g = ctx.createRadialGradient(fx, fy, 0, fx, fy, H * .8);
+    g.addColorStop(0, 'rgba(0,0,0,.42)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // rim light on the lit side: a green glow offset toward the light, plus a soft contact shadow away from it
+    const dx = (lx / W - .5) * 22;
+    cv.style.filter = `drop-shadow(${dx.toFixed(1)}px -6px 14px rgba(137,211,67,.55)) drop-shadow(${(-dx * .6).toFixed(1)}px 18px 26px rgba(0,0,0,.28))`;
+    // parallax: he drifts a touch with the pointer, the halo the other way (foreground vs light behind)
+    cv.style.translate = `${(sx * 10).toFixed(1)}px ${(sy * 6).toFixed(1)}px`;
+    halo.style.translate = `${(-sx * 18 + (lx / W - .5) * 40).toFixed(1)}px ${(-sy * 8).toFixed(1)}px`;
+  };
+  const loop = t => { if (on) { draw(t); requestAnimationFrame(loop); } };
+  // only work while the closing panel is on screen
+  new IntersectionObserver(es => { const vis = es[0].isIntersecting; if (vis && !on) { on = true; requestAnimationFrame(loop); } on = vis; if (!vis) me.pause(); else if (me.dataset.started) me.play().catch(() => {}); }).observe(finale);
+  if (reduce) me.addEventListener('loadeddata', () => { me.currentTime = 8; }, { once: true });
+  else new IntersectionObserver((es, io) => { if (es[0].isIntersecting) { me.dataset.started = 1; me.play().catch(() => {}); io.disconnect(); } }, { threshold: .6 }).observe(finale);
+  // slow zoom in / out (like the reference's breathing footer)
+  if (window.gsap && !reduce) {
+    gsap.to(cv, { scale: 1.035, duration: 7, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+    gsap.to('.finale-clip', { scale: 1.05, duration: 11, ease: 'sine.inOut', yoyo: true, repeat: -1, transformOrigin: '50% 70%' }); // the glow breathes on a slower beat
+  }
 }
 
 // ---- form ----
