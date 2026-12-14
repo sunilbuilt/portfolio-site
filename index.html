@@ -34,7 +34,7 @@
   .accent { color: var(--accent); }
   main { position: relative; z-index: 1; }
   section { padding: clamp(90px, 12vw, 160px) 0 0; }
-  .label { display: flex; justify-content: space-between; gap: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--line); color: var(--muted); margin-bottom: 40px; }
+  .label { display: flex; justify-content: space-between; gap: 20px; padding-bottom: 14px; color: var(--muted); margin-bottom: 40px; }
   /* section titles: one line, one size: Helvetica Neue Medium with the last word in the green serif */
   .h-sec { text-align: center; margin-bottom: clamp(36px, 5vw, 64px); font: 500 clamp(44px, 6.8vw, 104px)/1.05 var(--display); letter-spacing: -.05em; white-space: nowrap; }
 
@@ -72,7 +72,7 @@
 
   /* glimpse strip (after a reference site's "what you'll learn"): rounded 16:9 clips drift left forever, hover pauses */
   .glimpse { padding-top: clamp(40px, 4vw, 64px); } /* sits right under the intro line, no heading of its own for now */
-  .marquee { overflow: hidden; }
+  .marquee { overflow: hidden; padding: 40px 0; margin: -40px 0; } /* room for the hover glow */
   .mq-track { display: flex; gap: 20px; width: max-content; animation: mq 70s linear infinite; }
   .marquee:hover .mq-track { animation-play-state: paused; }
   .mq-track .vbox { flex: none; width: clamp(300px, 34.7vw, 500px); border-radius: 16px; }
@@ -82,13 +82,8 @@
   @media (prefers-reduced-motion: reduce) { .mq-track { animation: none; } }
 
 
-  /* dummy clip: black-and-white grade, monitor corners, clip name + timecode */
+  /* dummy clip: black-and-white grade, clip name + timecode */
   .vbox { position: relative; display: block; width: 100%; border: 0; padding: 0; overflow: hidden; cursor: pointer; border-radius: 2px; background: var(--g, #1c1c1c); color: #fff; text-align: left; }
-  .vbox::before { content: ""; position: absolute; inset: 12px; pointer-events: none; opacity: .55; transition: opacity .3s, inset .5s cubic-bezier(.16,1,.3,1);
-    background: linear-gradient(#fff,#fff) 0 0/16px 1px, linear-gradient(#fff,#fff) 0 0/1px 16px, linear-gradient(#fff,#fff) 100% 0/16px 1px, linear-gradient(#fff,#fff) 100% 0/1px 16px,
-                linear-gradient(#fff,#fff) 0 100%/16px 1px, linear-gradient(#fff,#fff) 0 100%/1px 16px, linear-gradient(#fff,#fff) 100% 100%/16px 1px, linear-gradient(#fff,#fff) 100% 100%/1px 16px;
-    background-repeat: no-repeat; }
-  .vbox:hover::before { opacity: 1; inset: 18px; }
   .vbox .clip, .vbox .dur { position: absolute; top: 22px; font: 700 12px var(--cond); letter-spacing: .04em; opacity: .75; }
   .vbox .clip { left: 26px; } .vbox .dur { right: 26px; }
   .vbox .play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); transition: transform .4s cubic-bezier(.16,1,.3,1), color .3s; }
@@ -96,6 +91,8 @@
   .vbox .bar { position: absolute; left: 26px; right: 26px; bottom: 22px; height: 1px; background: rgba(255,255,255,.3); }
   .vbox .bar::after { content: ""; position: absolute; left: 0; top: -1px; height: 3px; width: 0; background: var(--accent); transition: width 1.2s cubic-bezier(.16,1,.3,1); }
   .vbox:hover .bar::after { width: 100%; }
+  main .vbox { transition: scale .5s cubic-bezier(.16,1,.3,1), box-shadow .5s cubic-bezier(.16,1,.3,1); } /* hover: the clip lifts a little with a soft white glow */
+  main .vbox:hover { scale: 1.03; z-index: 3; box-shadow: 0 0 0 1px rgba(255,255,255,.4), 0 0 48px rgba(255,255,255,.3); }
   .r169 { aspect-ratio: 16 / 9; } .r916 { aspect-ratio: 9 / 16; } .r45 { aspect-ratio: 4 / 5; } .r11 { aspect-ratio: 1; }
   .meta { display: flex; justify-content: space-between; gap: 16px; margin-top: 14px; }
   .meta b { font: 500 18px/1.3 var(--body); letter-spacing: -.02em; }
@@ -113,7 +110,6 @@
   .hl-track::-webkit-scrollbar { display: none; }
   .hl-card { position: relative; flex: 0 0 calc(100vw - 2 * var(--edge)); aspect-ratio: 2 / 1; max-height: 76vh; border-radius: 28px; overflow: hidden; background: #111; color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); scroll-snap-align: start; }
   .hl-card.vbox { border-radius: 28px; background: linear-gradient(90deg, rgba(0,0,0,.55), transparent 60%), var(--g); }
-  .hl-card.vbox::before { inset: 26px; } .hl-card.vbox:hover::before { inset: 32px; }
   .hl-card .clip, .hl-card .dur { top: 38px; } .hl-card .clip { left: 44px; } .hl-card .dur { right: 44px; }
   .hl-card .bar { left: 44px; right: 44px; bottom: 38px; }
   .hl-cap { position: absolute; z-index: 1; left: clamp(30px, 4.4vw, 64px); top: 50%; transform: translateY(-50%); max-width: 330px;
@@ -138,10 +134,10 @@
   .story dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin: 0; }
   .story dt { color: var(--accent); font: 500 15px var(--display); } .story dd { margin: 6px 0 0; color: var(--ink2); }
 
-  /* real clips inside the monitor-style boxes: the labels give way to the footage, corners + play stay on top */
+  /* real clips inside the monitor-style boxes: the labels give way to the footage, play stays on top */
   .vbox.has-v .clip, .vbox.has-v .dur { display: none; }
   .vbox video.pv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .vbox.has-v::before { z-index: 1; } .vbox.has-v .play, .vbox.has-v .bar { z-index: 2; }
+  .vbox.has-v .play, .vbox.has-v .bar { z-index: 2; }
   .vbox.has-v .play { opacity: 0; transition: opacity .3s, transform .4s cubic-bezier(.16,1,.3,1), color .3s; } .vbox.has-v:hover .play { opacity: 1; }
 
   /* 01 motion design: one big card that plays on its own, small reels under it */
@@ -151,11 +147,11 @@
 
   /* 02 talking heads: phones side by side, swipe sideways */
   .phones { --edge: max(clamp(18px, 4vw, 48px), calc((100vw - 1320px) / 2 + 48px)); display: flex; gap: 26px; overflow-x: auto; scroll-snap-type: x mandatory;
-    padding: 10px var(--edge) 6px; scroll-padding-inline: var(--edge); scrollbar-width: none; }
+    padding: 50px var(--edge) 50px; margin: -40px 0 -44px; scroll-padding-inline: var(--edge); scrollbar-width: none; }
   .phones::-webkit-scrollbar { display: none; }
   .phone { flex: 0 0 clamp(200px, 16.5vw, 250px); scroll-snap-align: start; }
   .phone .vbox { border-radius: 30px; box-shadow: 0 0 0 7px #1c1c1e, 0 0 0 8px #3a3a3c, 0 30px 60px rgba(0,0,0,.55); } /* the phone body */
-  .phone .vbox::before { inset: 18px; }
+  .phone .vbox:hover { box-shadow: 0 0 0 7px #1c1c1e, 0 0 0 8px #3a3a3c, 0 0 56px rgba(255,255,255,.32); }
 
   /* 03 ads: the highlight gallery with a blurred copy of each reel behind it */
   .hl-reel { background: #0b0b0b; }
@@ -165,7 +161,7 @@
   /* 04 travel: a scattered wall of angled clips at different sizes */
   .wall { position: relative; height: clamp(520px, 50vw, 700px); }
   .wall-i { position: absolute; left: var(--x); top: var(--y); width: var(--w); margin: 0; rotate: var(--r); transition: rotate .7s cubic-bezier(.16,1,.3,1), scale .7s cubic-bezier(.16,1,.3,1); }
-  .wall-i:hover { rotate: 0deg; scale: 1.04; z-index: 5; }
+  .wall-i:hover { rotate: 0deg; z-index: 5; } /* the clip inside does the lift */
   .wall-i .vbox { border-radius: 14px; box-shadow: 0 30px 70px rgba(0,0,0,.6); }
   .wall-i figcaption { margin-top: 10px; color: var(--muted); }
 
