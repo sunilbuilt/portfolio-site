@@ -192,19 +192,21 @@
     position: relative; z-index: 1; min-height: 100vh; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end;
     margin-top: clamp(90px, 12vw, 160px); color: #111; background: var(--paper); }
   .finale.green { --g1: #0f2a07; --g2: #3f7a12; --g3: #89d343; --g4: #f5f8ec; --pop: #3f7a12; }
+  .finale-clip { position: absolute; inset: 40px 0 0; overflow: hidden; } /* clip edge sits under the solid black fade, so no hairline at the top */
   .finale-bg { position: absolute; inset: 0; transform-origin: 50% 100%;
     background: radial-gradient(60% 38% at 55% 30%, var(--paper) 30%, transparent 75%),
                 linear-gradient(var(--paper) 0%, var(--paper) 16%, var(--g1) 30%, var(--g2) 42%, var(--g3) 55%, color-mix(in srgb, var(--g3) 40%, var(--g4)) 68%, var(--g4) 84%); }
   .finale-bg::after { content: ""; position: absolute; inset: 0; opacity: .22; mix-blend-mode: overlay; pointer-events: none; /* film grain */
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
-  .finale .wrap { position: relative; width: 100%; }
+  .finale::before { content: ""; position: absolute; inset: 0 0 auto; height: 45%; z-index: 1; pointer-events: none; background: linear-gradient(var(--paper) 15%, transparent); } /* unscaled fade: the stretched glow never shows a hard top edge */
+  .finale .wrap { position: relative; z-index: 2; width: 100%; }
   .finale-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 40px; padding-bottom: 56px; }
   .finale small { display: block; color: rgba(0,0,0,.45); font-size: 15px; margin-bottom: 10px; }
   .finale h2 { font-size: clamp(44px, 7vw, 104px); white-space: nowrap; }
   .finale h2 .sf { color: var(--pop); }
   .finale-links { display: grid; gap: 4px; font-size: 17px; } .finale-links b { font-weight: 500; margin-bottom: 6px; }
   .finale-links a { color: var(--pop); } .finale-links a:hover { color: #111; }
-  .finale footer { margin: 0; border-top: 1px solid rgba(0,0,0,.14); } .finale footer .wrap { color: rgba(0,0,0,.55); } .finale footer a:hover { color: var(--pop); }
+  .finale footer { position: relative; z-index: 2; margin: 0; border-top: 1px solid rgba(0,0,0,.14); } .finale footer .wrap { color: rgba(0,0,0,.55); } .finale footer a:hover { color: var(--pop); }
   footer { position: relative; z-index: 1; margin-top: clamp(90px, 12vw, 160px); border-top: 1px solid var(--line); }
   footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 22px; padding-bottom: 28px; color: var(--muted); }
   footer a:hover { color: var(--accent); }
@@ -389,7 +391,7 @@
 </main>
 
 <section class="finale green" aria-label="Closing">
-  <div class="finale-bg"></div>
+  <div class="finale-clip"><div class="finale-bg"></div></div>
   <div class="wrap finale-body">
     <div><small>Got a project in mind?</small><h2>Let’s make it <span class="sf">move.</span></h2></div>
     <div class="finale-links"><b>Find me</b><a href="#contact">Instagram</a><a href="#contact">YouTube</a><a href="#contact">LinkedIn</a><a href="#contact">WhatsApp</a></div>
@@ -566,8 +568,9 @@ if (window.gsap && !reduce) {
        .from('.statement h1', { y: 30, opacity: 0, filter: 'blur(6px)', duration: 2, ease: 'power2.out' }, 0.15)
        .from('.glimpse', { y: 30, opacity: 0, duration: 2, ease: 'power2.out' }, 0.5);
   // closing glow: starts stretched tall and see-through, settles into place as the panel scrolls in (the reference's footer move)
-  gsap.fromTo('.finale-bg', { scaleY: 2.2, opacity: 0 }, { scaleY: 1, opacity: 1, ease: 'none',
-    scrollTrigger: { trigger: '.finale', start: 'top bottom', end: 'bottom bottom', scrub: 0.8 } });
+  gsap.timeline({ scrollTrigger: { trigger: '.finale', start: 'top bottom', end: 'bottom bottom', scrub: 0.8 } })
+    .fromTo('.finale-bg', { scaleY: 2.2 }, { scaleY: 1, ease: 'none', duration: 1 }, 0)
+    .fromTo('.finale-bg', { opacity: 0 }, { opacity: 1, ease: 'power1.out', duration: .35 }, 0); // full strength early, so it never looks muddy grey
   gsap.from('.finale-body > *', { y: 40, opacity: 0, duration: 2, ease: 'power2.out', stagger: .2, scrollTrigger: { trigger: '.finale-body', start: 'top 90%' } });
   gsap.utils.toArray('.statement .cols, :not(.statement) > .label, .h-sec, .hl, .story, .nums, .clients, .svc, .track, .quotes figure, .about > *, .contact h2, .contact .mail, .contact-grid > *').forEach(el =>
     gsap.from(el, { y: 60, opacity: 0, duration: 1.3, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 92%' } }));
