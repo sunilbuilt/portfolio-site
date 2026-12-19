@@ -234,7 +234,7 @@
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
   .finale::before { content: ""; position: absolute; inset: 0 0 auto; height: 45%; z-index: 1; pointer-events: none; background: linear-gradient(var(--paper) 15%, transparent); } /* unscaled fade: the stretched glow never shows a hard top edge */
   .finale .wrap { position: relative; z-index: 3; width: 100%; } /* text sits above his cut-out (z 2) */
-  .finale-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 40px; padding-bottom: 56px; }
+  .finale-body { padding-bottom: 56px; }
   .finale small { display: block; color: rgba(0,0,0,.45); font-size: 15px; margin-bottom: 10px; }
   .finale h2 { font-size: clamp(40px, 5vw, 76px); white-space: nowrap; } /* leaves the middle of the glow free for his cut-out */
   /* ---- About = the reference's man: a dark stage, him huge under a spotlight; the camera starts close on his face and pulls out
@@ -261,8 +261,6 @@
   .me-text p + p { color: var(--ink2); }
   .me-text .w { display: inline-block; } /* each word fades up and blurs on its own (filter needs a box) */
   .finale h2 .sf { color: var(--pop); }
-  .finale-links { display: grid; gap: 4px; font-size: 17px; } .finale-links b { font-weight: 500; margin-bottom: 6px; }
-  .finale-links a { color: var(--pop); }
   .finale footer { position: relative; z-index: 3; margin: 0; border-top: 1px solid rgba(0,0,0,.14); } .finale footer .wrap { color: rgba(0,0,0,.55); }
   footer { position: relative; z-index: 1; margin-top: clamp(90px, 12vw, 160px); border-top: 1px solid var(--line); }
   footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 22px; padding-bottom: 28px; color: var(--muted); }
@@ -279,7 +277,7 @@
      One colour for all of it (--glow in :root). Only where there is a pointer, so a tap never leaves something lit */
   main .vbox, .clipb { transition: scale .4s cubic-bezier(.16,1,.3,1), background-color .25s ease-out, box-shadow .25s ease-out; }
   .arrow, .hl-pp, .send, .hl-dots .d { transition: width .5s cubic-bezier(.16,1,.3,1), color .25s ease-out, background-color .25s ease-out, border-color .25s ease-out, box-shadow .3s ease-out; }
-  .top a, .snd, .mail, .socials a, .finale-links a, footer a { transition: color .25s ease-out, text-shadow .3s ease-out; }
+  .top a, .snd, .mail, .socials a, footer a { transition: color .25s ease-out, text-shadow .3s ease-out; }
   @media (hover: hover) {
     main .vbox:hover, .clipb:hover { scale: 1.03; z-index: 3; box-shadow: var(--halo); }
     .sv-slide .vbox:hover { scale: none; box-shadow: none; } /* the film's frame crops its clip, so the frame glows instead */
@@ -453,7 +451,6 @@
       <div class="socials mono">
         <a href="#contact"><span>WhatsApp</span><span>[Your number] ↗</span></a>
         <a href="#contact"><span>Instagram</span><span>[@handle] ↗</span></a>
-        <a href="#contact"><span>YouTube</span><span>[Channel] ↗</span></a>
         <a href="#contact"><span>LinkedIn</span><span>[Profile] ↗</span></a>
       </div>
       <form id="form">
@@ -477,10 +474,9 @@
   <div class="finale-clip"><div class="finale-bg"></div></div>
   <div class="wrap finale-body">
     <div><small>Got a project in mind?</small><h2>Let’s make it <span class="sf">move.</span></h2></div>
-    <div class="finale-links"><b>Find me</b><a href="#contact">Instagram</a><a href="#contact">YouTube</a><a href="#contact">LinkedIn</a><a href="#contact">WhatsApp</a></div>
   </div>
   <footer>
-    <div class="wrap mono"><span>© 2026 Sunil Kumar</span><span>Edited in India</span><a href="#top">Back to top ↑</a></div>
+    <div class="wrap mono"><span>© 2026 Sunil Kumar</span><a href="#top">Back to top ↑</a></div>
   </footer>
 </section>
 

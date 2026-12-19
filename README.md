@@ -1,6 +1,6 @@
 # My portfolio site, step by step
 
-I'm Sunil Kumar, a video editor and motion designer. This is the code for my portfolio site, and the 29 steps it took to get here, from 12 to 17 December 2026. It isn't live yet and some text is still placeholder.
+I'm Sunil Kumar, a video editor and motion designer. This is the code for my portfolio site, and the 30 steps it took to get here, from 12 to 20 December 2026. It isn't live yet and some text is still placeholder.
 
 ![About section: me in sunglasses, with the text revealing word by word](screenshots/26a.jpg)
 
@@ -74,13 +74,15 @@ git log --reverse --stat
 
 **26. Words that light up.** The About text goes from dim grey, through a soft blur, to white as you scroll.
 
-### 4. Finishing touches (17 December)
+### 4. Finishing touches (17 and 20 December)
 
 **27. One glow colour.** The white hover glow looked like it came from another site. Cards, buttons and links now glow in the same green.
 
 **28. No hard line.** The glow still had a thin ring around it. I took the ring out and kept the soft halo.
 
 **29. Squircles.** Every corner is a smooth squircle where the browser supports it, and a normal round corner where it doesn't. The grey phone body around the talking-head clips is gone too.
+
+**30. A quieter ending.** The closing panel repeated the contact links right above it, so the second list went. What's left is one line, the copyright and a way back to the top.
 
 ## Run it
 
