@@ -1,6 +1,6 @@
 # My portfolio site, step by step
 
-I'm Sunil Kumar, a video editor and motion designer. This is the code for my portfolio site, and the 26 steps it took to get here, from 12 to 15 December 2026. It isn't live yet and some text is still placeholder.
+I'm Sunil Kumar, a video editor and motion designer. This is the code for my portfolio site, and the 29 steps it took to get here, from 12 to 17 December 2026. It isn't live yet and some text is still placeholder.
 
 ![About section: me in sunglasses, with the text revealing word by word](screenshots/26a.jpg)
 
@@ -8,7 +8,7 @@ It is one `index.html` with no framework and no build step. The film at the top 
 
 ## Read the history
 
-Every step below is one commit. I kept a dated copy of the page each time I changed direction, then turned those copies into commits afterwards, so the commit dates are the dates on the copies. Client names and clips are removed throughout.
+Every step below is one commit. I kept a dated copy of the page each time I changed direction, then turned those copies into commits afterwards, so the commit dates are the dates on the copies. Steps 27 to 29 were made on 17 December and committed on the 20th. Client names and clips are removed throughout.
 
 ```bash
 git log --reverse --stat
@@ -73,6 +73,14 @@ git log --reverse --stat
 **25. Less boxy.** I removed the lines under the labels and the corner marks on the videos. Hovering a clip now lifts it with a soft white glow.
 
 **26. Words that light up.** The About text goes from dim grey, through a soft blur, to white as you scroll.
+
+### 4. Finishing touches (17 December)
+
+**27. One glow colour.** The white hover glow looked like it came from another site. Cards, buttons and links now glow in the same green.
+
+**28. No hard line.** The glow still had a thin ring around it. I took the ring out and kept the soft halo.
+
+**29. Squircles.** Every corner is a smooth squircle where the browser supports it, and a normal round corner where it doesn't. The grey phone body around the talking-head clips is gone too.
 
 ## Run it
 
