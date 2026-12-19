@@ -17,7 +17,7 @@
   @font-face { font-family: HNC; font-weight: 700; src: local("HelveticaNeue-CondensedBold"), local("Helvetica Neue Condensed Bold"); }
   @font-face { font-family: BOD; font-style: italic; src: local("BodoniSvtyTwoITCTT-BookIta"), local("Bodoni 72 Book Italic"); }
   /* dark palette after Apple's product pages: black page, white type, one green (names kept: --ink = text, --paper = page) */
-  :root { --ink: #f5f5f7; --ink2: #b4b4b9; --paper: #000; --grey: #000; --muted: #86868b; --line: #2a2a2d; --accent: #89d343; /* the green of his intro film (eye, "I'm") */
+  :root { --ink: #f5f5f7; --ink2: #b4b4b9; --paper: #000; --grey: #000; --muted: #86868b; --line: #2a2a2d; --accent: #89d343; /* the green of his intro film (eye, "I'm") */ --glow: var(--accent); /* hover light, everywhere */
           --display: HN, Inter, Arial, sans-serif; --body: HN, Inter, Arial, sans-serif; --cond: HNC, HN, Inter, Arial, sans-serif; --mono: var(--display);
           --serif: BOD, "Bodoni Moda", Didot, Georgia, serif; }
   * { box-sizing: border-box; }
@@ -46,10 +46,9 @@
   .hero { position: relative; z-index: 1; height: 100vh; height: 100svh; min-height: 560px; }
 
   /* top bar: plain mono text, inverted over whatever is behind it */
-  .top { position: fixed; inset: 0 0 auto; z-index: 50; mix-blend-mode: difference; color: #fff; }
+  .top { position: fixed; inset: 0 0 auto; z-index: 50; mix-blend-mode: difference; color: #fff; transition: background-color .2s; }
   .top .wrap { font-weight: 400; display: flex; justify-content: space-between; align-items: center; gap: 18px; height: 64px; }
   .top nav { display: flex; gap: clamp(12px, 2.4vw, 30px); }
-  .top nav a:hover, .top .hire:hover { color: var(--accent); }
   .top.solid { mix-blend-mode: normal; background: var(--paper); color: var(--ink); border-bottom: 1px solid var(--line); } /* once the film is gone, stop text running under the bar */
 
   /* hero overlay: camera-monitor frame lines + controls */
@@ -60,7 +59,6 @@
   .hero-bar { position: absolute; left: 0; right: 0; bottom: 0; }
   .hero-bar .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; height: 72px; mix-blend-mode: difference; color: #fff; }
   .snd { font: 400 15px var(--body); color: inherit; background: none; border: 0; cursor: pointer; min-height: 44px; padding: 0; }
-  .snd:hover { text-decoration: underline; }
   .hint { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); background: var(--accent); color: #000; padding: 10px 18px; border-radius: 999px; font: 500 14px var(--body); opacity: 0; transition: opacity .4s; pointer-events: none; white-space: nowrap; }
   .hint.on { opacity: 1; }
 
@@ -71,8 +69,8 @@
   .statement p { margin: 0; font-size: clamp(17px, 1.5vw, 21px); color: var(--ink2); max-width: 520px; }
 
   /* glimpse strip (after a reference site's "what you'll learn"): rounded 16:9 clips drift left forever, hover pauses */
-  .glimpse { padding-top: clamp(40px, 4vw, 64px); } /* sits right under the intro line, no heading of its own for now */
-  .marquee { overflow: hidden; padding: 40px 0; margin: -40px 0; } /* room for the hover glow */
+  .glimpse { position: relative; z-index: 1; padding-top: clamp(40px, 4vw, 64px); } /* z: the next section's black must not cut the glow */ /* sits right under the intro line, no heading of its own for now */
+  .marquee { overflow: hidden; padding: 64px 0; margin: -64px 0; } /* room for the hover glow */
   .mq-track { display: flex; gap: 20px; width: max-content; animation: mq 70s linear infinite; }
   .marquee:hover .mq-track { animation-play-state: paused; }
   .mq-track .vbox { flex: none; width: clamp(300px, 34.7vw, 500px); border-radius: 16px; }
@@ -91,8 +89,6 @@
   .vbox .bar { position: absolute; left: 26px; right: 26px; bottom: 22px; height: 1px; background: rgba(255,255,255,.3); }
   .vbox .bar::after { content: ""; position: absolute; left: 0; top: -1px; height: 3px; width: 0; background: var(--accent); transition: width 1.2s cubic-bezier(.16,1,.3,1); }
   .vbox:hover .bar::after { width: 100%; }
-  main .vbox { transition: scale .5s cubic-bezier(.16,1,.3,1), box-shadow .5s cubic-bezier(.16,1,.3,1); } /* hover: the clip lifts a little with a soft white glow */
-  main .vbox:hover { scale: 1.03; z-index: 3; box-shadow: 0 0 0 1px rgba(255,255,255,.4), 0 0 48px rgba(255,255,255,.3); }
   .r169 { aspect-ratio: 16 / 9; } .r916 { aspect-ratio: 9 / 16; } .r45 { aspect-ratio: 4 / 5; } .r11 { aspect-ratio: 1; }
   .meta { display: flex; justify-content: space-between; gap: 16px; margin-top: 14px; }
   .meta b { font: 500 18px/1.3 var(--body); letter-spacing: -.02em; }
@@ -100,11 +96,10 @@
 
 
   .arrow { font: 400 18px var(--body); color: var(--ink); background: none; border: 1px solid var(--line); min-width: 54px; min-height: 44px; cursor: pointer; }
-  .arrow:hover { border-color: var(--accent); color: var(--accent); }
 
   /* highlights gallery, after Apple's "Get the highlights": one big card at a time, the next one peeking,
      dots that stretch into a filling bar while it plays, then a slide to the next card */
-  .hl { --edge: max(clamp(18px, 4vw, 48px), calc((100vw - 1320px) / 2 + 48px)); overflow: hidden; }
+  .hl { --edge: max(clamp(18px, 4vw, 48px), calc((100vw - 1320px) / 2 + 48px)); overflow-x: clip; } /* sideways only, so the buttons' glow isn't cut */
   .hl-track { position: relative; display: flex; gap: 20px; padding-inline: var(--edge); overflow-x: auto; scroll-snap-type: x mandatory;
     scroll-padding-inline: var(--edge); overscroll-behavior-x: contain; scrollbar-width: none; }
   .hl-track::-webkit-scrollbar { display: none; }
@@ -125,7 +120,6 @@
   .hl-dots .on .d { width: 48px; }
   .hl-dots .d i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--ink); }
   .hl-pp { width: 56px; height: 56px; border-radius: 50%; border: 0; background: #1d1d1f; color: var(--ink); cursor: pointer; display: grid; place-items: center; }
-  .hl-dots button:hover .d { background-color: #a1a1a6; } .hl-pp:hover { background-color: #333336; }
 
 
   /* stories */
@@ -147,11 +141,10 @@
 
   /* 02 talking heads: phones side by side, swipe sideways */
   .phones { --edge: max(clamp(18px, 4vw, 48px), calc((100vw - 1320px) / 2 + 48px)); display: flex; gap: 26px; overflow-x: auto; scroll-snap-type: x mandatory;
-    padding: 50px var(--edge) 50px; margin: -40px 0 -44px; scroll-padding-inline: var(--edge); scrollbar-width: none; }
+    padding: 74px var(--edge) 74px; margin: -64px 0 -68px; scroll-padding-inline: var(--edge); scrollbar-width: none; }
   .phones::-webkit-scrollbar { display: none; }
   .phone { flex: 0 0 clamp(200px, 16.5vw, 250px); scroll-snap-align: start; }
   .phone .vbox { border-radius: 30px; box-shadow: 0 0 0 7px #1c1c1e, 0 0 0 8px #3a3a3c, 0 30px 60px rgba(0,0,0,.55); } /* the phone body */
-  .phone .vbox:hover { box-shadow: 0 0 0 7px #1c1c1e, 0 0 0 8px #3a3a3c, 0 0 56px rgba(255,255,255,.32); }
 
   /* 03 ads: the highlight gallery with a blurred copy of each reel behind it */
   .hl-reel { background: #0b0b0b; }
@@ -168,7 +161,7 @@
   /* 05 story films: one film at a time, the brief / edit / result beside it */
   .sv { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); align-items: center; }
   .sv-screen { position: relative; aspect-ratio: 16 / 9; }
-  .sv-slide { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; scale: 1.03; pointer-events: none; transition: opacity .9s, scale 1.2s cubic-bezier(.16,1,.3,1); }
+  .sv-slide { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; scale: 1.03; pointer-events: none; transition: opacity .9s, scale 1.2s cubic-bezier(.16,1,.3,1), box-shadow .25s ease-out; }
   .sv-slide.on { opacity: 1; scale: 1; pointer-events: auto; }
   .sv-slide { overflow: hidden; border-radius: 22px; } .sv-slide .vbox { border-radius: 22px; } .sv-slide .r916 { border-radius: 0; } /* a tall film sits on a blurred copy of itself */ .sv-slide .r169 { width: 100%; } .sv-slide .r916 { height: 100%; width: auto; }
   .sv-text { display: none; } .sv-text.on { display: block; animation: svIn .9s cubic-bezier(.16,1,.3,1); }
@@ -197,7 +190,7 @@
   .clipb { padding: 16px; min-height: 120px; background: #141415; border-top: 3px solid var(--c, var(--accent)); }
   .clipb h3 { font: 500 24px var(--display); letter-spacing: -.04em; margin-top: 6px; }
   .clipb p { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
-  .playhead { position: absolute; top: -40px; bottom: -10px; left: 21.9%; width: 1px; background: var(--accent); }
+  .playhead { position: absolute; top: -40px; bottom: -10px; left: 21.9%; z-index: 4; width: 1px; background: var(--accent); }
   .playhead::before { content: ""; position: absolute; top: 0; left: -6px; border: 6px solid transparent; border-top: 8px solid var(--accent); }
 
   /* quotes, about, contact */
@@ -211,10 +204,8 @@
   .about p { color: var(--ink2); font-size: clamp(17px, 1.5vw, 21px); max-width: 620px; }
   .contact h2 { font-size: clamp(44px, 7vw, 104px); line-height: 1.02; }
   .contact .mail { display: inline-block; margin-top: 28px; font: 500 clamp(22px, 2.4vw, 32px) var(--display); letter-spacing: -.03em; border-bottom: 2px solid var(--accent); padding-bottom: 4px; }
-  .contact .mail:hover { color: var(--accent); }
   .contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(24px, 5vw, 80px); margin-top: 70px; }
   .socials a { display: flex; justify-content: space-between; padding: 18px 0; border-bottom: 1px solid var(--line); }
-  .socials a:hover { color: var(--accent); }
   form { display: grid; gap: 22px; }
   label { display: grid; gap: 4px; color: var(--muted); }
   input, select, textarea { font: 18px var(--body); color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid #3a3a3d; padding: 10px 0; border-radius: 0; }
@@ -223,7 +214,6 @@
   textarea { min-height: 110px; resize: vertical; }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
   .send { justify-self: start; font: 500 16px var(--body); border-radius: 999px; color: #000; background: var(--ink); border: 0; padding: 0 28px; min-height: 52px; cursor: pointer; }
-  .send:hover { background: var(--accent); color: #000; }
   .sent { color: var(--accent); min-height: 1.5em; }
 
   /* closing panel (after valentin-cheval.netlify.app's footer): grainy glow from black into cream, dark type on the light end.
@@ -268,11 +258,10 @@
   .me-text .w { display: inline-block; } /* each word fades up and blurs on its own (filter needs a box) */
   .finale h2 .sf { color: var(--pop); }
   .finale-links { display: grid; gap: 4px; font-size: 17px; } .finale-links b { font-weight: 500; margin-bottom: 6px; }
-  .finale-links a { color: var(--pop); } .finale-links a:hover { color: #111; }
-  .finale footer { position: relative; z-index: 3; margin: 0; border-top: 1px solid rgba(0,0,0,.14); } .finale footer .wrap { color: rgba(0,0,0,.55); } .finale footer a:hover { color: var(--pop); }
+  .finale-links a { color: var(--pop); }
+  .finale footer { position: relative; z-index: 3; margin: 0; border-top: 1px solid rgba(0,0,0,.14); } .finale footer .wrap { color: rgba(0,0,0,.55); }
   footer { position: relative; z-index: 1; margin-top: clamp(90px, 12vw, 160px); border-top: 1px solid var(--line); }
   footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 22px; padding-bottom: 28px; color: var(--muted); }
-  footer a:hover { color: var(--accent); }
 
   /* player dialog */
   dialog { border: 0; padding: 0; background: transparent; max-width: min(1100px, 92vw); width: 100%; color: var(--ink); }
@@ -280,6 +269,27 @@
   dialog .vbox { cursor: default; margin: 0 auto; } dialog .vbox.r916 { width: min(400px, 100%, calc(82vh * 9 / 16)); } /* a tall reel always fits the screen */
   .dlg-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
   .vbox .ph { position: absolute; left: 0; right: 0; bottom: 48px; text-align: center; font: 400 14px var(--body); opacity: .8; }
+
+  /* ---------- hover glow ----------
+     the card lifts, a thin ring and a wide glow light it; buttons glow harder, links glow as text.
+     One colour for all of it (--glow in :root). Only where there is a pointer, so a tap never leaves something lit */
+  main .vbox, .clipb { transition: scale .4s cubic-bezier(.16,1,.3,1), background-color .25s ease-out, box-shadow .25s ease-out; }
+  .arrow, .hl-pp, .send, .hl-dots .d { transition: width .5s cubic-bezier(.16,1,.3,1), color .25s ease-out, background-color .25s ease-out, border-color .25s ease-out, box-shadow .3s ease-out; }
+  .top a, .snd, .mail, .socials a, .finale-links a, footer a { transition: color .25s ease-out, text-shadow .3s ease-out; }
+  @media (hover: hover) {
+    main .vbox:hover, .clipb:hover { scale: 1.03; z-index: 3; box-shadow: 0 0 0 2px var(--glow), 0 0 56px color-mix(in srgb, var(--glow) 45%, transparent); }
+    .phone .vbox:hover { box-shadow: 0 0 0 7px #1c1c1e, 0 0 0 9px var(--glow), 0 0 64px 4px color-mix(in srgb, var(--glow) 45%, transparent); } /* ring sits outside the phone body */
+    .sv-slide .vbox:hover { scale: none; box-shadow: none; } /* the film's frame crops its clip, so the frame glows instead */
+    .sv-slide:hover { box-shadow: 0 0 0 2px var(--glow), 0 0 56px color-mix(in srgb, var(--glow) 45%, transparent); }
+    .clipb:hover { position: relative; background: color-mix(in srgb, var(--glow) 16%, #141415); } .clipb:hover p { color: var(--ink2); }
+    .arrow:hover, .hl-pp:hover, .send:hover { border-color: var(--glow); box-shadow: 0 0 0 2px var(--glow), 0 0 22px color-mix(in srgb, var(--glow) 75%, transparent), 0 0 64px color-mix(in srgb, var(--glow) 75%, transparent); }
+    .arrow:hover, .hl-pp:hover { color: var(--glow); } .send:hover { background: var(--glow); }
+    .hl-dots button:hover .d { background-color: var(--glow); box-shadow: 0 0 14px 2px var(--glow); }
+    .top a:hover, .snd:hover, .mail:hover, .socials a:hover, footer a:hover { color: var(--glow); text-shadow: 0 0 10px color-mix(in srgb, var(--glow) 75%, transparent), 0 0 32px var(--glow); }
+    .top:hover { mix-blend-mode: normal; background: var(--paper); color: var(--ink); } /* over the film the bar inverts its colours (green would turn purple), so it goes solid under the pointer */
+    .finale a:hover { color: #111; text-shadow: 0 0 10px var(--glow), 0 0 26px var(--glow); } /* light panel: dark type on green light */
+  }
+  @media (prefers-reduced-motion: reduce) { main .vbox:hover, .clipb:hover { scale: none; } }
 
   @media (max-width: 900px) {
     .top nav { display: none; }
