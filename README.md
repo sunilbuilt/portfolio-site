@@ -84,13 +84,27 @@ git log --reverse --stat
 
 **30. A quieter ending.** The closing panel repeated the contact links right above it, so the second list went. What's left is one line, the copyright and a way back to the top.
 
+### 5. Reordering and a 3-D timeline (22 December)
+
+**31. Fewer labels, more room.** The 01/02 numbers went, and motion design got a grid with space for four wide videos.
+
+**32. New sections.** Ads and films came out. Travel is a straight drifting row, the service cards glow on hover, the process became a drawn edit timeline, and the page ends on a green contact section.
+
+**33. Me, earlier.** About now comes right after the work, and the contact section fits on one screen.
+
+**34. A timeline with depth.** The edit timeline lies at a slant and crosses the screen in one short scroll. The playhead makes the cuts, and each step and clip lights up as it gets there.
+
+![Step 34: the slanted edit timeline](screenshots/34.jpg)
+
+**35. Gliding.** Menu links race through the page and slow into place. When the intro film ends, the page moves on by itself, unless you've already scrolled.
+
 ## Run it
 
 ```bash
 python3 -m http.server 5173
 ```
 
-Then open http://localhost:5173. The work sections show empty boxes because client videos aren't in this repo. It is built for desktop only so far.
+Then open http://localhost:5173. The work sections show empty boxes because client videos aren't in this repo. The numbers, brand names, reviews and contact details in this copy are placeholders. It is built for desktop only so far.
 
 ## What's in here
 
