@@ -23,7 +23,7 @@
           --serif: BOD, "Bodoni Moda", Didot, Georgia, serif; }
   /* squircle corners where the browser has them (Chrome, Brave, Edge), plain round ones elsewhere. A squircle hugs its corner, so it needs a bigger radius */
   :root { --sq: 1; }
-  @supports (corner-shape: squircle) { :root { --sq: 1.7; } .vbox, .mq-vid, .arrow, .svc, .tl, .tl-heads, .tc { corner-shape: squircle; } }
+  @supports (corner-shape: squircle) { :root { --sq: 1.7; } .vbox, .mq-vid, .arrow, .svc { corner-shape: squircle; } }
   * { box-sizing: border-box; }
   html { scroll-padding-top: 80px; }
   body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 var(--body); letter-spacing: -.01em; -webkit-font-smoothing: antialiased; }
@@ -123,10 +123,6 @@
   .phone { flex: 0 0 clamp(200px, 16.5vw, 250px); scroll-snap-align: start; }
   .phone .vbox { border-radius: calc(26px * var(--sq)); }
 
-  /* story films: empty places until the films are picked */
-  .soon-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-  .soon-row .vbox { border-radius: calc(22px * var(--sq)); }
-
   /* numbers, services */
   .nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); }
   .nums div { padding: 28px 20px 28px 0; border-right: 1px solid var(--line); }
@@ -139,27 +135,30 @@
   .svc h3 { font-size: clamp(22px, 2vw, 28px); }
   .svc p { margin: 12px 0 0; color: var(--muted); transition: color .25s ease-out; }
 
-  /* process: the edit page of DaVinci Resolve. --a / --b = where a clip starts and ends, in % of the timeline */
-  .tl { border-radius: calc(20px * var(--sq)); background: #161618; }
-  .tl-top { display: flex; align-items: center; gap: 24px; height: 58px; padding: 0 22px; border-bottom: 1px solid #000; }
-  .tl-tc { font: 500 21px var(--display); font-variant-numeric: tabular-nums; letter-spacing: -.01em; min-width: 124px; } .tl-name { color: var(--muted); font-size: 15px; }
-  .tl-body { display: grid; grid-template-columns: 66px minmax(0, 1fr); }
-  .tl-heads { border-right: 1px solid #000; background: #1c1c1f; border-bottom-left-radius: calc(20px * var(--sq)); }
-  .tl-heads i { display: block; height: 38px; } .tl-heads b { display: grid; place-items: center; height: 50px; border-top: 1px solid #0a0a0b; color: var(--muted); font: 500 14px var(--body); } .tl-heads .big { height: 136px; }
-  .tl-lanes { position: relative; margin-right: 18px; }
-  .tl-ruler { position: relative; height: 38px; font-size: 12px; font-variant-numeric: tabular-nums; color: #77777c;
-    background: repeating-linear-gradient(90deg, #3d3d42 0 1px, transparent 1px 2.5%) 0 100% / 100% 7px no-repeat; }
-  .tl-ruler span { position: absolute; top: 6px; padding-left: 6px; } .tl-ruler span::before { content: ""; position: absolute; left: 0; top: 0; height: 32px; width: 1px; background: #4a4a50; }
-  .tl-lane { position: relative; height: 50px; border-top: 1px solid #0a0a0b; } .tl-lane.big { height: 136px; }
-  .tc { position: absolute; top: 4px; bottom: 4px; left: calc(var(--a) * 1%); width: calc((var(--b) - var(--a)) * 1% - 3px); overflow: hidden; border-radius: calc(6px * var(--sq)); padding: 0 12px; display: flex; align-items: center; white-space: nowrap; font-size: 13px; color: rgba(255,255,255,.86); }
-  .cap { background: #5d5488; } .gfx { background: #7d5a38; } .aud { background: #23513a; padding: 0; } .mus { background: #1f4a52; }
-  .pic { background: var(--im) 0 50% / auto 100% repeat-x; }
-  .aud svg { width: 100%; height: 100%; display: block; fill: #62b388; } .mus svg { fill: #58a5b3; }
-  .stage-c { flex-direction: column; align-items: flex-start; padding: 14px 16px; white-space: normal; background: #2b4563; border-radius: calc(9px * var(--sq)); transition: background-color .35s ease-out, box-shadow .35s ease-out; }
-  .stage-c h3 { font-size: clamp(19px, 1.9vw, 26px); } .stage-c p { margin: 8px 0 0; font-size: 14px; line-height: 1.35; color: rgba(255,255,255,.8); }
-  .stage-c.on { background: #3f6b1c; } /* the clip under the playhead */
-  .tl-head { position: absolute; z-index: 5; top: 0; bottom: 0; left: calc(var(--t, .36) * 100%); width: 2px; margin-left: -1px; background: var(--accent); pointer-events: none; }
-  .tl-head::before { content: ""; position: absolute; top: 0; left: -6px; width: 14px; height: 15px; background: var(--accent); clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%); }
+  /* process: DaVinci Resolve's edit page, edge to edge. It stays on screen while the scroll runs the edit (see "process timeline" in the script) */
+  .tl-stage { height: 520vh; margin-top: clamp(90px, 12vw, 160px); padding: 0; position: relative; }
+  .tl-pin { position: sticky; top: 0; height: 100vh; min-height: 560px; padding-top: 84px; display: flex; flex-direction: column; overflow: hidden; }
+  .tl-pin .h-sec { font-size: clamp(36px, min(5vw, 8vh), 76px); margin-bottom: clamp(12px, 2.4vh, 28px); }
+  .tl-steps { list-style: none; width: 100%; margin-bottom: clamp(14px, 2.6vh, 30px); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+  .tl-steps li { opacity: .34; transition: opacity .4s ease-out; } .tl-steps .on { opacity: 1; }
+  .tl-steps h3 { font-size: clamp(19px, 1.7vw, 25px); transition: color .4s ease-out; } .tl-steps .on h3 { color: var(--accent); }
+  .tl-steps p { margin: 6px 0 0; font-size: 15px; line-height: 1.35; color: var(--ink2); }
+  .tl { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #1b1b1e; color: #a5a5ab; font: 400 12px/1 var(--body); }
+  .tl-bar { flex: none; height: 44px; display: flex; align-items: center; gap: 22px; padding-right: 18px; background: #28282d; border-bottom: 1px solid #0c0c0e; }
+  .tl-tc { width: 176px; padding-left: 16px; font: 400 22px/1 var(--display); font-variant-numeric: tabular-nums; color: #e6e6ea; }
+  .tl-tools { display: flex; gap: 4px; } .tl-tools svg { width: 30px; height: 28px; padding: 6px 7px; border-radius: 4px; fill: none; stroke: #a5a5ab; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+  .tl-tools .on { background: #121214; stroke: #f0553f; } .tl-tools .gap { margin-left: 16px; }
+  .tl-name { flex: 1; text-align: center; font-size: 13px; color: #c9c9ce; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tl-zoom { display: flex; align-items: center; gap: 9px; font-size: 16px; } .tl-zoom i { font-style: normal; } .tl-zoom b { position: relative; width: 110px; height: 2px; background: #55555c; } .tl-zoom u { position: absolute; top: -5px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #b9b9bf; }
+  .tl-main { flex: 1; min-height: 0; display: flex; } .tl-main canvas { flex: 1; min-width: 0; height: 100%; display: block; }
+  .tl-heads { position: relative; flex: none; width: 176px; background: #26262a; border-right: 1px solid #0c0c0e; }
+  .tl-heads div { position: absolute; left: 0; right: 0; border-top: 1px solid #111113; padding: 0 10px; display: flex; align-items: center; gap: 9px; overflow: hidden; }
+  .tl-heads em { flex: none; font: 500 11px/18px var(--body); width: 26px; text-align: center; border: 1px solid #4a4a51; border-radius: 3px; color: #c9c9ce; } .tl-heads .dst em { border-color: #f0553f; color: #f0553f; }
+  .tl-heads span { flex: 1; color: #d2d2d7; white-space: nowrap; } .tl-heads small { font: 500 10px/15px var(--body); width: 15px; text-align: center; border-radius: 2px; background: #38383e; } .tl-heads svg { flex: none; width: 13px; height: 13px; fill: none; stroke: #8b8b92; stroke-width: 1.4; }
+  .tl-pages { flex: none; height: 48px; display: flex; justify-content: center; gap: clamp(14px, 3.4vw, 56px); background: #212125; border-top: 1px solid #0c0c0e; }
+  .tl-pages span { display: grid; justify-items: center; align-content: center; gap: 5px; min-width: 52px; font-size: 11px; color: #85858c; transition: color .3s; } .tl-pages svg { width: 18px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
+  .tl-pages .on { color: #fff; box-shadow: inset 0 2px #f0553f; }
+  @media (prefers-reduced-motion: reduce) { .tl-stage { height: auto; } .tl-pin { position: relative; } }
 
   /* quotes, about, contact */
   .quotes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 4vw, 56px); }
@@ -172,6 +171,8 @@
   .about p { color: var(--ink2); font-size: clamp(17px, 1.5vw, 21px); max-width: 620px; }
   /* the page ends here, on a closing light in this site's green: it rises behind the form under a black arc.
      Green all the way down, never pale */
+  .contact { min-height: 100vh; min-height: 100svh; margin-top: clamp(90px, 12vw, 160px); padding-top: 64px; display: flex; flex-direction: column; } /* one screen, so the heading is still there at the very end */
+  .talk { flex: 1; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 7vw, 120px); align-items: center; padding-block: 24px; }
   .contact { --muted: rgba(255,255,255,.66); position: relative; isolation: isolate; overflow: clip; view-timeline: --end block; }
   .contact::before { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; transform-origin: 50% 100%;
     background: radial-gradient(ellipse 92% 104% at 50% -4%, transparent 38%, rgba(40,74,14,.12) 52%, rgba(56,100,20,.24) 68%, rgba(76,132,30,.36) 84%, rgba(92,154,38,.46) 98%, rgba(108,176,48,.56) 116%);
@@ -182,14 +183,14 @@
   @keyframes endRise { from { opacity: 0; translate: 0 45%; } }
   .contact h2 { font-size: clamp(44px, 7vw, 104px); line-height: 1.02; }
   .contact .mail { display: inline-block; margin-top: 28px; font: 500 clamp(22px, 2.4vw, 32px) var(--display); letter-spacing: -.03em; border-bottom: 2px solid var(--accent); padding-bottom: 4px; }
-  .contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(24px, 5vw, 80px); margin-top: 70px; }
+  .socials { margin-top: clamp(24px, 5vh, 56px); }
   .socials a { display: flex; justify-content: space-between; padding: 18px 0; border-bottom: 1px solid rgba(255,255,255,.18); }
   form { display: grid; gap: 22px; }
   label { display: grid; gap: 4px; color: var(--muted); }
   input, select, textarea { font: 18px var(--body); color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid rgba(255,255,255,.24); padding: 10px 0; border-radius: 0; }
   select option { background: var(--paper); }
   input:focus, select:focus, textarea:focus { outline: none; border-bottom-color: var(--accent); }
-  textarea { min-height: 110px; resize: vertical; }
+  textarea { min-height: 84px; resize: vertical; }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
   .send { justify-self: start; font: 500 16px var(--body); border-radius: 999px; color: #000; background: var(--ink); border: 0; padding: 0 28px; min-height: 52px; cursor: pointer; }
   .sent { color: var(--accent); min-height: 1.5em; }
@@ -217,8 +218,8 @@
   .me-text p { margin: 0 0 18px; color: var(--ink); font-size: clamp(18px, 1.55vw, 23px); line-height: 1.4; }
   .me-text p + p { color: var(--ink2); }
   .me-text .w { display: inline-block; } /* each word fades up and blurs on its own (filter needs a box) */
-  footer { margin-top: clamp(60px, 9vw, 120px); }
-  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 22px; padding-bottom: clamp(48px, 9vh, 96px); color: rgba(255,255,255,.8); }
+
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 22px; padding-bottom: clamp(24px, 4vh, 44px); color: rgba(255,255,255,.8); }
 
   /* player dialog */
   dialog { border: 0; padding: 0; background: transparent; max-width: min(1100px, 92vw); width: 100%; color: var(--ink); }
@@ -236,7 +237,6 @@
   @media (hover: hover) {
     main .vbox:hover, .svc:hover { position: relative; scale: 1.03; z-index: 3; box-shadow: var(--halo); }
     .svc:hover { background-color: color-mix(in srgb, var(--glow) 16%, #141415); } .svc:hover p { color: var(--ink); }
-    .stage-c:hover { z-index: 3; background: #4d8222; box-shadow: var(--halo); }
     .arrow:hover, .send:hover { border-color: transparent; box-shadow: 0 0 22px color-mix(in srgb, var(--glow) 75%, transparent), 0 0 64px color-mix(in srgb, var(--glow) 75%, transparent); }
     .arrow:hover { color: var(--glow); background: color-mix(in srgb, var(--glow) 16%, #141415); } .send:hover { background: var(--glow); }
     .top a:hover, .snd:hover, .mail:hover, .socials a:hover, footer a:hover { color: var(--glow); text-shadow: 0 0 10px color-mix(in srgb, var(--glow) 75%, transparent), 0 0 32px var(--glow); }
@@ -245,9 +245,9 @@
   @media (prefers-reduced-motion: reduce) { main .vbox:hover, .svc:hover { scale: none; } }
 
   @media (max-width: 900px) {
-    .tl-scroll { overflow-x: auto; } .tl { min-width: 860px; } /* small screens swipe the timeline sideways */
+    .tl-heads { width: 46px; } .tl-heads span, .tl-heads svg, .tl-heads small, .tl-tools, .tl-zoom, .tl-steps p { display: none; } .tl-steps { gap: 10px; } .tl-tc { width: auto; }
     .top nav { display: none; }
-    .statement .cols, .soon-row, .about, .contact-grid, .quotes, .services { grid-template-columns: 1fr; }
+    .statement .cols, .about, .talk, .quotes, .services { grid-template-columns: 1fr; }
     .nums { grid-template-columns: repeat(2, minmax(0, 1fr)); } .nums div:nth-child(2) { border-right: 0; }
   }
   @media (max-width: 640px) {
@@ -262,7 +262,7 @@
 <header class="top">
   <div class="wrap mono">
     <a href="#top">Sunil Kumar</a>
-    <nav aria-label="Main"><a href="#motion">Motion</a><a href="#talking">Talking heads</a><a href="#travel">Travel</a><a href="#films">Films</a></nav>
+    <nav aria-label="Main"><a href="#motion">Motion</a><a href="#talking">Talking heads</a><a href="#travel">Travel</a><a href="#about">About</a></nav>
     <a class="hire" href="#contact">Hire me</a>
   </div>
 </header>
@@ -317,63 +317,7 @@
     <div class="marquee"><div class="mq-track" data-r="travel"></div></div>
   </section>
 
-  <section id="films">
-    <div class="wrap">
-      <h2 class="h-sec">stories, cut like <span class="sf">films</span></h2>
-      <div class="soon-row" data-r="films"></div>
-    </div>
-  </section>
   </div>
-
-  <section class="wrap" aria-label="Numbers and clients">
-    <!-- dummy numbers and names: put the real ones in before the site goes live -->
-    <div class="nums">
-      <div><b>1,000+</b><span class="mono">Videos edited</span></div>
-      <div><b>100M+</b><span class="mono">Views on client videos</span></div>
-      <div><b>200+</b><span class="mono">Brands &amp; creators</span></div>
-      <div><b>5+</b><span class="mono">Languages</span></div>
-    </div>
-    <div class="clients" aria-label="Clients"><span>Brand one</span><span>Brand two</span><span>Brand three</span><span>Brand four</span><span>Brand five</span><span>Brand six</span></div>
-  </section>
-
-  <section id="services" class="wrap" aria-label="Services">
-    <h2 class="h-sec">everything your edit <span class="sf">needs</span></h2>
-    <div class="services" data-list="services"></div>
-  </section>
-
-  <section id="process" class="wrap" aria-label="Process">
-    <h2 class="h-sec">from footage to <span class="sf">final</span></h2>
-    <div class="tl-scroll" tabindex="0" role="group" aria-label="My process, laid out as an edit timeline"><div class="tl">
-      <div class="tl-top"><span class="tl-tc" id="tlTc" aria-hidden="true">01:00:00:00</span><span class="tl-name">Your video</span></div>
-      <div class="tl-body">
-        <div class="tl-heads" aria-hidden="true"><i></i><b>V3</b><b>V2</b><b class="big">V1</b><b>A1</b><b>A2</b></div>
-        <div class="tl-lanes">
-          <div class="tl-ruler" aria-hidden="true"></div>
-          <div class="tl-lane" aria-hidden="true"><span class="tc cap" style="--a:27;--b:41">Captions</span><span class="tc cap" style="--a:42;--b:55">Captions</span><span class="tc cap" style="--a:62;--b:78">Captions, fixed</span></div>
-          <div class="tl-lane" aria-hidden="true"><span class="tc pic" style="--a:23;--b:36;--im:url(media/w/tr-hills2.jpg)"></span><span class="tc gfx" style="--a:38;--b:52">Motion graphics</span><span class="tc pic" style="--a:58;--b:70;--im:url(media/w/tr-beach.jpg)"></span></div>
-          <div class="tl-lane big">
-            <div class="tc stage-c" style="--a:0;--b:20"><h3>Brief</h3><p>Your footage, the script and a reference you like.</p></div>
-            <div class="tc stage-c" style="--a:20;--b:54"><h3>First cut</h3><p>Story, captions, graphics and sound, ready to watch from start to end.</p></div>
-            <div class="tc stage-c" style="--a:54;--b:80"><h3>Revisions</h3><p>You send notes, I fix them fast.</p></div>
-            <div class="tc stage-c" style="--a:80;--b:100"><h3>Delivery</h3><p>Full-quality files for every platform.</p></div>
-          </div>
-          <div class="tl-lane" aria-hidden="true"><span class="tc aud" style="--a:4;--b:54" data-seed="3"></span><span class="tc aud" style="--a:54;--b:97" data-seed="8"></span></div>
-          <div class="tl-lane" aria-hidden="true"><span class="tc aud mus" style="--a:20;--b:100" data-seed="5"></span></div>
-          <div class="tl-head" aria-hidden="true"></div>
-        </div>
-      </div>
-    </div></div>
-  </section>
-
-  <section class="wrap" aria-label="Testimonials">
-    <h2 class="h-sec">what clients <span class="sf">say</span></h2>
-    <!-- dummy reviews: swap in real ones, with real names, before the site goes live -->
-    <div class="quotes">
-      <figure style="margin:0"><blockquote>“The first cut already felt finished. Our patients keep telling us they watched the whole video.”</blockquote><figcaption class="mono">Client name, hospital</figcaption></figure>
-      <figure style="margin:0"><blockquote>“We sent raw drone clips and a voice note. What came back looked like a real ad film.”</blockquote><figcaption class="mono">Client name, real estate</figcaption></figure>
-      <figure style="margin:0"><blockquote>“Quick replies, clean graphics, and the reels hold people till the last second.”</blockquote><figcaption class="mono">Client name, creator</figcaption></figure>
-    </div>
-  </section>
 
   <section id="about" class="me-stage" aria-label="About">
     <div class="me-pin">
@@ -393,15 +337,64 @@
     </div>
   </section>
 
+  <section class="wrap" aria-label="Numbers and clients">
+    <!-- dummy numbers and names: put the real ones in before the site goes live -->
+    <div class="nums">
+      <div><b>1,000+</b><span class="mono">Videos edited</span></div>
+      <div><b>100M+</b><span class="mono">Views on client videos</span></div>
+      <div><b>200+</b><span class="mono">Brands &amp; creators</span></div>
+      <div><b>5+</b><span class="mono">Languages</span></div>
+    </div>
+    <div class="clients" aria-label="Clients"><span>Brand one</span><span>Brand two</span><span>Brand three</span><span>Brand four</span><span>Brand five</span><span>Brand six</span></div>
+  </section>
+
+  <section id="services" class="wrap" aria-label="Services">
+    <h2 class="h-sec">everything your edit <span class="sf">needs</span></h2>
+    <div class="services" data-list="services"></div>
+  </section>
+
+  <section id="process" class="tl-stage" aria-label="Process">
+    <div class="tl-pin">
+      <h2 class="h-sec">from footage to <span class="sf">final</span></h2>
+      <ol class="tl-steps wrap">
+        <li><h3>Brief</h3><p>Your raw footage, the script and a reference you like.</p></li>
+        <li><h3>First cut</h3><p>The weak parts go. Captions, graphics and sound come in.</p></li>
+        <li><h3>Revisions</h3><p>You leave notes, I fix them one by one.</p></li>
+        <li><h3>Delivery</h3><p>Rendered in full quality for every platform.</p></li>
+      </ol>
+      <div class="tl" aria-hidden="true">
+        <div class="tl-bar">
+          <span class="tl-tc" id="tlTc">01:00:00:00</span>
+          <span class="tl-tools" id="tlTools"></span>
+          <span class="tl-name" id="tlName"></span>
+          <span class="tl-zoom"><i>−</i><b><u id="tlZoom"></u></b><i>+</i></span>
+        </div>
+        <div class="tl-main"><div class="tl-heads" id="tlHeads"></div><canvas id="tlCv"></canvas></div>
+        <div class="tl-pages" id="tlPages"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" aria-label="Testimonials">
+    <h2 class="h-sec">what clients <span class="sf">say</span></h2>
+    <!-- dummy reviews: swap in real ones, with real names, before the site goes live -->
+    <div class="quotes">
+      <figure style="margin:0"><blockquote>“The first cut already felt finished. Our patients keep telling us they watched the whole video.”</blockquote><figcaption class="mono">Client name, hospital</figcaption></figure>
+      <figure style="margin:0"><blockquote>“We sent raw drone clips and a voice note. What came back looked like a real ad film.”</blockquote><figcaption class="mono">Client name, real estate</figcaption></figure>
+      <figure style="margin:0"><blockquote>“Quick replies, clean graphics, and the reels hold people till the last second.”</blockquote><figcaption class="mono">Client name, creator</figcaption></figure>
+    </div>
+  </section>
+
   <section id="contact" class="contact">
-    <div class="wrap">
+    <div class="wrap talk">
+    <div class="talk-l">
     <h2>Let’s <span class="sf">talk.</span></h2>
     <a class="mail" href="mailto:you@example.com">you@example.com</a>
-    <div class="contact-grid">
       <div class="socials mono">
         <a href="https://wa.me/910000000000" target="_blank" rel="noopener"><span>WhatsApp</span><span>+91 00000 00000 ↗</span></a>
         <a href="https://www.instagram.com/_sunil_kumarr/" target="_blank" rel="noopener"><span>Instagram</span><span>@_sunil_kumarr ↗</span></a>
       </div>
+    </div>
       <form id="form">
         <div class="row2">
           <label class="mono">Name<input name="name" required autocomplete="name"></label>
@@ -412,7 +405,6 @@
         <button class="send" type="submit">Send message</button>
         <p class="sent mono" id="sent" role="status"></p>
       </form>
-    </div>
     </div>
     <footer>
       <div class="wrap mono"><span>© 2026 Sunil Kumar</span><a href="#top">Back to top ↑</a></div>
@@ -456,8 +448,7 @@ const WORK = {
   talking: [['th-1', '[Client]', 'Creator reel'], ['th-2', '[Client]', 'Course promo'], ['th-3', '[Client]', 'Explainer reel'],
             ['th-4', '[Client]', 'Doctor reel'], ['th-5', '[Client]', 'Doctor reel'], ['th-6', '[Client]', 'Vlog']]
     .map(([id, t, m]) => ({ ...W(id), title: t, meta: m })),
-  travel: ['tr-hills1', 'tr-beach', 'tr-night', 'tr-hills2', 'tr-hills3'].map(id => ({ ...W(id), full: '', title: 'Travel' })),
-  films: [null, null, null] // null = empty place, waiting for his film
+  travel: ['tr-hills1', 'tr-beach', 'tr-night', 'tr-hills2', 'tr-hills3'].map(id => ({ ...W(id), full: '', title: 'Travel' }))
 };
 const vcard = (o, cls) => `<button class="vbox has-v ${cls}" data-title="${o.title}" data-ratio="${cls}" data-full="${o.full || o.prev}" aria-label="Play ${o.title}"><video class="pv" muted loop playsinline preload="none" poster="${o.poster}" data-src="${o.prev}"></video>${tri}<span class="bar"></span></button>`;
 const soon = t => `<div><div class="vbox r169 mo-soon"><span class="ph">${t}</span></div><div class="meta"><b>Title</b></div></div>`; // an empty place
@@ -468,7 +459,6 @@ const R = {
   talking: () => WORK.talking.map(o => `<div class="phone">${vcard(o, 'r916')}<div class="meta"><b>${o.title}</b><span class="mono">${o.meta}</span></div></div>`).join(''),
   // the same drifting strip as the one under the intro; the hidden copy makes the loop seamless
   travel: () => { const set = WORK.travel.map(o => vcard(o, 'r169')).join(''); return set + set.replaceAll('<button', '<button tabindex="-1" aria-hidden="true"'); },
-  films: () => WORK.films.map((o, i) => o ? `<div>${vcard(o, 'r169')}<div class="meta"><b>${o.title}</b></div></div>` : soon(`Film ${i + 1}`)).join('')
 };
 document.querySelectorAll('[data-r]').forEach(el => { el.innerHTML = R[el.dataset.r](); });
 { // glimpse strip: one mixed set, then a hidden copy so the loop never shows a seam
@@ -481,27 +471,176 @@ document.querySelectorAll('[data-r]').forEach(el => { el.innerHTML = R[el.datase
     `<video class="mq-vid" src="${SRC[i % SRC.length]}" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>`));
 }
 
-{ // the process timeline: ruler, waveforms, and a playhead that runs with the scroll and lights the clip under it
-  const tl = document.querySelector('.tl'), tc = document.getElementById('tlTc'), stages = [...tl.querySelectorAll('.stage-c')];
-  const FPS = 24, LEN = 40 * FPS; // a 40-second video
-  const code = f => `01:00:${pad(Math.floor(f / FPS))}:${pad(f % FPS)}`;
-  tl.querySelector('.tl-ruler').innerHTML = [0, 1, 2, 3, 4].map(i => `<span style="left:${i * 20}%">${code(i * LEN / 5)}</span>`).join('');
-  tl.querySelectorAll('.aud').forEach(el => {
-    const k = +el.dataset.seed; let d = '';
-    for (let x = 0; x < 300; x++) { const h = 2 + 17 * Math.abs(Math.sin(x * .9 * k) * Math.sin(x * .13 + k) * Math.cos(x * .037 * k)); d += `M${x} ${20 - h}h.7v${2 * h}h-.7z`; }
-    el.innerHTML = `<svg viewBox="0 0 300 40" preserveAspectRatio="none"><path d="${d}"/></svg>`;
-  });
-  window.setPlayhead = t => {
-    tl.style.setProperty('--t', t); tc.textContent = code(Math.round(t * LEN));
-    stages.forEach(c => c.classList.toggle('on', t * 100 >= +c.style.getPropertyValue('--a') && (t * 100 < +c.style.getPropertyValue('--b') || t === 1 && c === stages.at(-1))));
+// ---- process timeline: a Resolve edit page drawn on one canvas. Everything is worked out from p (0 = top of the section, 1 = end):
+//      raw takes -> the blade cuts them and the gaps close -> graphics, captions and sound drop in under the playhead -> notes get fixed -> render ----
+{
+  const $ = id => document.getElementById(id), stage = document.querySelector('.tl-stage'), cv = $('tlCv'), c = cv.getContext('2d');
+  const FPS = 24, END = 60, TAU = Math.PI * 2;
+  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ease = x => (x = clamp(x)) * x * (3 - 2 * x), pop = x => 1 - Math.pow(1 - clamp(x), 4);
+  const code = s => { const f = Math.max(0, Math.round(s * FPS)), z = Math.floor(f / FPS); return `01:${pad(Math.floor(z / 60))}:${pad(z % 60)}:${pad(f % FPS)}`; };
+  const noise = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+
+  // tracks: name, height share, header buttons
+  const TR = [['V4', 'Adjustment', 26], ['V3', 'Captions', 28], ['V2', 'Graphics', 58], ['V1', 'Footage', 84], ['A1', 'Voice', 56], ['A2', 'Effects', 34], ['A3', 'Music', 46]];
+  // footage as it was shot: [file, picture, [seconds, kept?]...]
+  const SRC = [['Interview_A001.mov', 'talk', [[5, 1], [4, 0], [7, 1], [5, 0], [6, 1]]], ['Drone_B004.mov', 'drone', [[6, 1], [5, 0], [4, 1]]],
+    ['Interview_A002.mov', 'talk2', [[3, 0], [8, 1], [4, 0], [7, 1], [3, 0], [5, 1]]], ['Closeup_C011.mov', 'lens', [[6, 1], [5, 0], [6, 1]]]];
+  const seg = SRC.flatMap(([name, pic, parts]) => { let at = 0; return parts.map(([d, keep], i) => { const o = { name, pic, d, keep, src: at, first: !i }; at += d; return o; }); });
+  let acc = 0, nCut = 0; const CUTS = seg.filter(s => !s.keep).length;
+  seg.forEach(s => { s.fin = acc; if (s.keep) acc += s.d; else s.cut = .19 + .19 * nCut++ / CUTS; }); // when the blade falls on each dropped part
+  seg.forEach((s, i) => { s.sliceL = (seg[i - 1]?.cut ?? 9) - .012; }); // a kept part shows its own edge once the part before it is cut
+  const BUILD = t => .44 + .15 * t / END; // graphics and sound appear as the playhead passes them
+  const V2 = [[6, 10.4, 'Views_chart', 'chart', '#7a4f9c'], [13, 17, 'Map_route', 'map', '#2f7f86'], [19.4, 22.6, 'Logo_build', 'shapes', '#a8662f'], [25, 27.4, 'Lower_third', 'lower', '#7a4f9c'],
+    [29.4, 34, 'Phone_UI', 'phone', '#2f7f86'], [37.4, 41.6, 'Growth_bars', 'bars', '#a8662f'], [43.8, 47, 'Orbit_icons', 'shapes', '#9b3f63'], [49.4, 53, 'City_loop', 'city', '#2f7f86'], [56, 60, 'End_card', 'shapes', '#7a4f9c']];
+  const WORDS = 'Stop scrolling|this one matters|one clear idea|told simply|the hook|in 3 seconds|then the proof|on location|every plot|every patient|real people|real results|watch this|bigger|cleaner|faster|no filler|the turn|you feel it|hold the beat|now the payoff|say it once|make it land|call today'.split('|');
+  const V3 = []; for (let t = .4, i = 0; t < 59; i++) { const d = 1.3 + 1.5 * noise(i + 4); V3.push([t, Math.min(t + d, 59.6), WORDS[i % WORDS.length]]); t += d + (noise(i + 40) > .7 ? .9 : .12); }
+  const A2 = [[4.6, 5.9, 'whoosh'], [6, 7, 'pop'], [11.7, 13, 'whoosh'], [13.3, 14, 'click'], [17.6, 19, 'riser'], [19.4, 20.3, 'hit'], [23.7, 25, 'whoosh'], [29.3, 30.2, 'pop'], [31, 31.8, 'tap'], [35.6, 37, 'whoosh'], [37.6, 38.8, 'ticks'], [42.8, 44, 'riser'], [47.7, 49, 'whoosh'], [53.6, 55, 'riser'], [56, 58, 'logo hit']];
+  const NOTES = [[15, 'Zoom in on this street', .635], [31.6, 'Show the city here instead', .69], [45.4, 'Music is loud here', .745]].map(([t, text, at]) => ({ t, text, at, fix: at + .03 }));
+  const FX = [18, 28, 43, 54]; // cross dissolves on these cuts
+
+  // where the playhead stands: [p, second]
+  const KEYS = [[0, 2], [.18, 5], ...seg.filter(s => !s.keep).map(s => [s.cut, s.fin]), [.40, END], [.435, 0], [BUILD(END), END], ...NOTES.flatMap(n => [[n.at - .006, n.t], [n.fix + .012, n.t]]), [.80, 0], [.845, 0], [.965, END], [1, END]];
+  const head = p => { let i = 1; while (i < KEYS.length - 1 && p > KEYS[i][0]) i++; const [a, x] = KEYS[i - 1], [b, y] = KEYS[i], k = clamp((p - a) / (b - a || 1)); return x + (y - x) * (b - a > .1 ? k : ease(k)); };
+
+  // ---- drawn pictures: every frame of a filmstrip is the same little scene a moment later ----
+  const rr = (x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, Math.max(0, w), Math.max(0, h), r); };
+  const disc = (x, y, r, f) => { c.fillStyle = f; c.beginPath(); c.arc(x, y, Math.max(0, r), 0, TAU); c.fill(); };
+  const box = (x, y, w, h, f) => { c.fillStyle = f; c.fillRect(x, y, w, h); };
+  const sky = (h, a, b) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, a); g.addColorStop(1, b); return g; };
+  const person = (w, h, t, bg1, bg2, shirt, side) => {
+    box(0, 0, w, h, sky(h, bg1, bg2)); disc(w * (side ? .16 : .84), h * .3, h * .2, 'rgba(255,214,150,.28)');
+    const x = w * (side ? .62 : .4) + Math.sin(t * 1.3) * h * .035, y = h * .43 + Math.sin(t * 2.1) * h * .015;
+    c.fillStyle = shirt; c.beginPath(); c.ellipse(x, h * 1.06, h * .4, h * .36, 0, 0, TAU); c.fill();
+    box(x - h * .07, y + h * .1, h * .14, h * .2, '#b98462'); disc(x, y, h * .19, '#cf9a76');
+    c.fillStyle = '#1d1716'; c.beginPath(); c.arc(x, y - h * .03, h * .2, Math.PI * .98, TAU * 1.01); c.fill();
+    c.fillStyle = '#6b2f2a'; c.beginPath(); c.ellipse(x, y + h * .1, h * .05, h * (.012 + .03 * Math.abs(Math.sin(t * 5))), 0, 0, TAU); c.fill();
+    c.fillStyle = shirt; const a = Math.sin(t * 2.4) * .3; c.save(); c.translate(x + h * .36, h * .96); c.rotate(.35 + a); c.fillRect(-h * .05, -h * .3, h * .1, h * .3); disc(0, -h * .32, h * .065, '#cf9a76'); c.restore();
   };
-  setPlayhead(.36);
+  const PIC = {
+    talk: (w, h, t) => person(w, h, t, '#3a4a5e', '#1e2836', '#d8d3c8', 0),
+    talk2: (w, h, t) => person(w, h, t, '#5b4436', '#2b1f1a', '#2e6b57', 1),
+    drone: (w, h, t) => { box(0, 0, w, h, sky(h, '#f2b277', '#7b8fb0')); disc(w * .7, h * .34, h * .11, '#fff0cf');
+      ['#56708a', '#3d5b5e', '#2a4436'].forEach((f, k) => { c.fillStyle = f; c.beginPath(); c.moveTo(0, h); for (let x = 0; x <= w + 4; x += 4) { const u = x / h + t * .12 * (k + 1) + k * 9; c.lineTo(x, h * (.48 + k * .15) - h * .1 * (Math.sin(u * 2.3) + .5 * Math.sin(u * 5.1))); } c.lineTo(w, h); c.fill(); });
+      c.strokeStyle = '#d9c9a4'; c.lineWidth = h * .03; c.beginPath(); c.moveTo(w * .3, h); c.quadraticCurveTo(w * (.6 + .1 * Math.sin(t * .5)), h * .88, w * .55, h * .74); c.stroke(); },
+    lens: (w, h, t) => { box(0, 0, w, h, sky(h, '#23262f', '#0f1116')); const x = w / 2, y = h / 2; [['#3a3f4c', .42], ['#14161c', .36], ['#28406b', .26], ['#0a1020', .17]].forEach(([f, r]) => disc(x, y, h * r, f));
+      c.strokeStyle = '#8fb4ff'; c.lineWidth = h * .025; c.beginPath(); c.arc(x, y, h * .22, t, t + 1.3); c.stroke(); disc(x - h * .07, y - h * .08, h * .035, '#dfeaff'); for (let k = 0; k < 12; k++) { const a = k / 12 * TAU + t * .4; disc(x + Math.cos(a) * h * .39, y + Math.sin(a) * h * .39, h * .012, '#8b91a0'); } },
+    chart: (w, h, t) => { box(0, 0, w, h, '#1d1429'); c.strokeStyle = 'rgba(255,255,255,.1)'; c.lineWidth = 1; for (let k = 1; k < 4; k++) { c.beginPath(); c.moveTo(0, h * k / 4); c.lineTo(w, h * k / 4); c.stroke(); }
+      const n = .25 + .75 * (.5 - .5 * Math.cos(t * 1.1)); c.strokeStyle = '#89d343'; c.lineWidth = h * .055; c.beginPath(); let X = 0, Y = 0; for (let u = 0; u <= n; u += .04) { X = w * (.08 + .84 * u); Y = h * (.82 - .6 * u * u - .07 * Math.sin(u * 13)); u ? c.lineTo(X, Y) : c.moveTo(X, Y); } c.stroke(); disc(X, Y, h * .07, '#fff'); },
+    map: (w, h, t) => { box(0, 0, w, h, '#12363a'); c.strokeStyle = '#2b6b70'; c.lineWidth = h * .05; for (let k = -1; k < 5; k++) { const o = (t * .06 % 1 + k) * w * .3; c.beginPath(); c.moveTo(o, 0); c.lineTo(o + h * .4, h); c.stroke(); c.beginPath(); c.moveTo(0, h * (k * .3 + .1)); c.lineTo(w, h * (k * .3 + .22)); c.stroke(); }
+      const y = h * .62 - Math.abs(Math.sin(t * 2.4)) * h * .12; disc(w / 2, h * .7, h * .06, 'rgba(0,0,0,.4)'); c.fillStyle = '#ff6a4d'; c.beginPath(); c.moveTo(w / 2, y + h * .06); c.lineTo(w / 2 - h * .13, y - h * .2); c.lineTo(w / 2 + h * .13, y - h * .2); c.fill(); disc(w / 2, y - h * .24, h * .14, '#ff6a4d'); disc(w / 2, y - h * .24, h * .055, '#fff'); },
+    shapes: (w, h, t) => { box(0, 0, w, h, '#241a14'); [['#ffb84d', 0], ['#89d343', 2.1], ['#ff6f91', 4.2]].forEach(([f, k]) => { const x = w / 2 + Math.cos(t * 1.4 + k) * h * .36, y = h / 2 + Math.sin(t * 1.4 + k) * h * .22; c.save(); c.translate(x, y); c.rotate(t + k); if (k) { c.fillStyle = f; rr(-h * .11, -h * .11, h * .22, h * .22, k > 3 ? h * .02 : h * .06); c.fill(); } else disc(0, 0, h * .13, f); c.restore(); }); disc(w / 2, h / 2, h * .07, '#fff'); },
+    lower: (w, h, t) => { box(0, 0, w, h, '#1c1626'); const k = ease(.5 - .7 * Math.cos(t * 1.2)); box(w * .1, h * .5, w * .7 * k, h * .2, '#89d343'); box(w * .1, h * .74, w * .48 * k, h * .1, '#e9e6f0'); },
+    phone: (w, h, t) => { box(0, 0, w, h, sky(h, '#1c5b63', '#0d2a30')); const W = h * .46, x = w / 2 - W / 2; c.fillStyle = '#0a0d0e'; rr(x, h * .08, W, h * 1.1, h * .07); c.fill(); c.save(); rr(x + W * .07, h * .14, W * .86, h, h * .04); c.clip(); for (let k = -1; k < 5; k++) { c.fillStyle = ['#89d343', '#e8edf0', '#4fb0bd'][(k + 6) % 3]; rr(x + W * .14, h * (.2 + k * .27) - (t * .22 % .81) * h + h * .27, W * .72, h * .2, h * .03); c.fill(); } c.restore(); },
+    bars: (w, h, t) => { box(0, 0, w, h, '#2a1a0f'); for (let k = 0; k < 6; k++) { const H = h * (.18 + .11 * k) * (.72 + .28 * Math.sin(t * 1.8 - k * .6)); box(w * (.12 + k * .132), h * .88 - H, w * .09, H, k === 5 ? '#89d343' : '#ffb05c'); } },
+    city: (w, h, t) => { box(0, 0, w, h, sky(h, '#152a52', '#c96f5b')); for (let k = 0; k < 9; k++) { const W = w * .15, x = ((k * W * 1.05 - t * w * .05) % (w * 1.4) + w * 1.4) % (w * 1.4) - w * .2, H = h * (.35 + .45 * noise(k + 2)); box(x, h - H, W, H, '#0e1730'); for (let a = 0; a < 3; a++) for (let b = 0; b < 5; b++) if (noise(k * 31 + a * 7 + b + Math.floor(t * .7)) > .45) box(x + W * (.18 + a * .26), h - H + h * (.07 + b * .13), W * .12, h * .05, '#ffd98a'); } }
+  };
+  const strip = (pic, x, y, w, h, t, step) => { const fw = h * 16 / 9; c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); if (w < fw) { x += (w - fw) / 2; w = fw; } // a short clip shows the middle of its frame
+   
+    for (let k = 0; k * fw < w; k++) { if (x + k * fw > W || x + (k + 1) * fw < 0) continue; c.save(); c.translate(x + k * fw, y); c.beginPath(); c.rect(0, 0, fw - 1, h); c.clip(); PIC[pic](fw, h, t + k * step); c.restore(); } c.restore(); };
+  // waveform; amp() says how loud a second is
+  const wave = (x, y, w, h, s0, sec, f, amp) => { c.fillStyle = f; c.beginPath(); const a = Math.max(0, Math.floor(-x / 2) * 2), z = Math.min(w, W - x); for (let i = a; i < z; i += 2) { const s = s0 + i / w * sec, v = amp(s) * (.35 + .65 * noise(Math.floor(s * 26))); c.rect(x + i, y + h * (1 - v), 1.3, h * v); } c.fill(); };
+  const voice = k => s => .12 + .8 * Math.pow(Math.abs(Math.sin(s * 2.1 + k) * Math.sin(s * .83 + k * 2)), .7), beat = s => .3 + .5 * Math.pow(1 - (s * 2 % 1), 2) + .12 * Math.sin(s * .4);
+  const label = (s, x, y, w, f = '#fff', font = '500 11px') => { if (w < 14) return; c.save(); c.beginPath(); c.rect(x, y - 12, w, 24); c.clip(); c.font = `${font} ${FONT}`; c.fillStyle = f; c.textBaseline = 'middle'; c.fillText(s, x, y); c.restore(); };
+  const FONT = getComputedStyle(document.body).fontFamily;
+  let W = 0, H = 0, mouse = null;
+
+  const RULER = 34;
+  const tops = () => { const all = TR.reduce((a, t) => a + t[2], 0), u = (H - RULER) / all; let y = RULER; return TR.map(t => { const o = [y, t[2] * u]; y += o[1]; return o; }); };
+
+  function draw(p, t) {
+    const len = seg.reduce((a, s) => a + (s.w = s.keep ? s.d : s.d * (1 - ease((p - s.cut - .008) / .016))), 0);
+    const METER = W > 700 ? 54 : 0, view = len * 1.035, px = (W - METER) / view, X = s => s * px, T = tops(), ph = head(p);
+    const lit = []; // boxes the pointer can light up
+    c.clearRect(0, 0, W, H); box(0, 0, W, H, '#1b1b1e');
+    T.forEach(([y, h], i) => { box(0, y, W, h, i % 2 ? '#1f1f23' : '#1c1c20'); box(0, y, W, 1, i === 4 ? '#000' : '#111113'); });
+
+    const clip = (tr, a, b, o) => { // one clip: body, picture or wave, name bar, edges
+      let [y, h] = T[tr]; const k = o.k ?? 1; if (k <= 0) return; const x = X(a), w = X(b - a) - 1; if (w < .5) return;
+      y += 2 - (1 - k) * 16; h -= 3; c.save(); c.globalAlpha = Math.min(1, k * 1.4) * (o.dim ?? 1);
+      c.save(); rr(x, y, w, h, 3); c.clip(); box(x, y, w, h, o.f);
+      const bar = h > 40 ? 17 : 0; o.body?.(x, y, w, h - bar, bar);
+      if (bar) { box(x, y + h - bar, w, bar, o.f); label(o.name, x + 7, y + h - bar / 2 + .5, w - 12); } else if (o.name) label(o.name, x + 6, y + h / 2 + .5, w - 9);
+      c.restore(); c.strokeStyle = o.sel ? '#f0553f' : 'rgba(0,0,0,.55)'; c.lineWidth = o.sel ? 2 : 1; rr(x + .5, y + .5, w - 1, h - 1, 3); c.stroke(); c.restore();
+      lit.push([x, y, w, h]);
+    };
+
+    // V1 + A1: the takes. Parts of one take look joined until the blade falls between them
+    let at = 0; const runs = [];
+    seg.forEach(s => { const last = runs.at(-1), joined = last && !s.first && p < s.sliceL && !(s.cut && p > s.cut - .012); if (joined) { last.b = at + s.w; last.d += s.d; } else runs.push({ a: at, b: at + s.w, s, d: s.d, sel: !s.keep && p > s.cut - .012 }); at += s.w; });
+    const graded = END * ease((p - .775) / .04);
+    runs.forEach(({ a, b, s, d, sel }) => {
+      const flat = (x, y, w, h) => { const g = clamp(X(graded) - x, 0, w); if (g < w) box(x + g, y, w - g, h, 'rgba(118,122,128,.42)'); };
+      clip(3, a, b, { f: '#34597f', name: s.name, sel, dim: sel ? .6 : 1, body: (x, y, w, h) => { strip(s.pic, x, y, w, h, t * .8 + s.src, 1.7); flat(x, y, w, h); } });
+      clip(4, a, b, { f: '#2c6b48', name: s.name, sel, dim: sel ? .6 : 1, body: (x, y, w, h) => { wave(x, y + 3, w, h - 3, s.src, b - a, '#7fd3a0', voice(s.name.length + s.name.charCodeAt(11))); box(x, y + h * .42, w, 1, 'rgba(255,255,255,.45)'); } });
+    });
+
+    // everything that drops in while the playhead runs the first pass
+    const inn = s => pop((p - BUILD(s)) / .012), swap = ease((p - NOTES[1].fix) / .012), zoomFix = ease((p - NOTES[0].fix) / .012), duck = ease((p - NOTES[2].fix) / .012);
+    V2.forEach(([a, b, name, pic, f], i) => { const s = i === 4 && swap > .5; clip(2, a, b, { k: i === 4 ? Math.min(inn(a), Math.abs(swap * 2 - 1)) : inn(a), f: s ? '#9b3f63' : f, name: s ? 'City_sunset' : name, body: (x, y, w, h) => {
+      strip(s ? 'city' : pic, x, y, w, h, t + i * 2, .55);
+      if (i === 1 && zoomFix > 0) { c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x, y + h * .8); c.bezierCurveTo(x + w * .4 * zoomFix, y + h * .8, x + w * .45 * zoomFix, y + h * .2, x + w * zoomFix, y + h * .2); c.stroke(); [[.12, .78], [.85, .21]].forEach(([u, v]) => { if (zoomFix > u) { c.save(); c.translate(x + w * u, y + h * v); c.rotate(Math.PI / 4); box(-4, -4, 8, 8, '#fff'); c.restore(); } }); }
+      if (w > 60) { c.fillStyle = 'rgba(0,0,0,.6)'; rr(x + w - 22, y + 4, 18, 13, 2); c.fill(); label('fx', x + w - 18, y + 11, 14, '#ffd27a', '500 10px'); } } }); });
+    V3.forEach(([a, b, word], i) => clip(1, a, b, { k: inn(a), f: i % 5 === 3 ? '#5f7d2c' : '#8a6b3a', name: word }));
+    A2.forEach(([a, b, name], i) => clip(5, a, b, { k: inn(a), f: '#7a5a1f', name, body: (x, y, w, h) => wave(x, y + 2, w, h - 2, a, b - a, 'rgba(255,205,110,.55)', s => { const u = (s - a) / (b - a); return name === 'riser' ? u * u : Math.pow(1 - u, 1.6); }) }));
+    if (p > BUILD(0)) clip(6, 0, clamp((p - BUILD(0)) / .15) * END, { f: '#27566a', name: 'Music_bed.wav', body: (x, y, w, h) => { wave(x, y + 2, w, h - 2, 0, w / px, '#6fbbd6', beat);
+      c.strokeStyle = '#fff'; c.lineWidth = 1.4; c.beginPath(); for (let i = 0; i <= w; i += 4) { const s = i / px, d = duck * Math.exp(-Math.pow((s - 45.4) / 2.6, 2)); const v = .28 + .5 * d + .5 * clamp(1 - s / 2) + .5 * clamp((s - 57) / 3); i ? c.lineTo(x + i, y + h * v) : c.moveTo(x, y + h * v); } c.stroke(); } });
+    if (graded > 0) clip(0, 0, graded, { f: '#4c4c78', name: 'Colour grade · adjustment clip' });
+    FX.forEach(s => { const k = inn(s); if (k <= 0) return; const [y, h] = T[3], w = Math.max(10, X(1.1)) * k, x = X(s) - w / 2; c.fillStyle = 'rgba(225,225,232,.32)'; c.strokeStyle = '#f2f2f5'; c.lineWidth = 1; c.beginPath(); c.rect(x, y + 3, w, h - 23); c.fill(); c.stroke(); c.beginPath(); c.moveTo(x, y + h - 20); c.lineTo(x + w, y + 3); c.stroke(); });
+
+    // ruler, render line (red = still to render, blue = done)
+    box(0, 0, W, RULER, '#232327'); const big = [1, 2, 5, 10, 15, 30].find(s => X(s) > 96) || 30;
+    for (let s = 0; s <= view + big; s += big / 10) { const main = Math.abs(s / big - Math.round(s / big)) < 1e-6; box(Math.round(X(s)), RULER - (main ? 15 : 6), 1, main ? 15 : 6, main ? '#77777e' : '#4b4b52'); if (main) label(code(s), X(s) + 5, 11, 90, '#9a9aa1', '400 11px'); }
+    if (p > BUILD(0)) { const q = p > .845 ? ph : 0; box(0, RULER - 2, X(Math.min(END, (p - BUILD(0)) / .15 * END)), 2, '#c8412f'); box(0, RULER - 2, X(q), 2, '#4d8dff'); }
+
+    // the clip under the pointer glows
+    if (mouse) { const b = lit.findLast(([x, y, w, h]) => mouse[0] >= x && mouse[0] <= x + w && mouse[1] >= y && mouse[1] <= y + h); if (b) { c.save(); c.shadowColor = '#89d343'; c.shadowBlur = 26; c.strokeStyle = '#a9ec66'; c.lineWidth = 2; rr(...b, 3); c.stroke(); c.stroke(); c.fillStyle = 'rgba(137,211,67,.16)'; c.fill(); c.restore(); } }
+
+    // playhead
+    const hx = Math.round(X(ph)); box(hx - .75, 12, 1.5, H, '#f0553f'); c.fillStyle = '#f0553f'; c.beginPath(); c.moveTo(hx - 7, 0); c.lineTo(hx + 7, 0); c.lineTo(hx + 7, 10); c.lineTo(hx, 18); c.lineTo(hx - 7, 10); c.fill();
+
+    // his client's notes
+    NOTES.forEach(n => { const k = pop((p - n.at) / .01), done = ease((p - n.fix) / .01), gone = ease((p - n.fix - .02) / .012); if (k <= 0) return; const x = X(n.t), f = done > .5 ? '#89d343' : '#ff5d47';
+      c.fillStyle = f; c.beginPath(); c.moveTo(x - 6, 3); c.lineTo(x + 6, 3); c.lineTo(x + 6, 11); c.lineTo(x, 18); c.lineTo(x - 6, 11); c.fill();
+      if (gone < 1) { c.save(); c.globalAlpha = k * (1 - gone); c.font = `500 13px ${FONT}`; const text = done > .5 ? 'Fixed' : n.text, w = c.measureText(text).width + 26, bx = Math.min(Math.max(x - w / 2, 6), W - METER - w - 6), by = RULER + 7 + (1 - k) * 8; c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 18; c.fillStyle = f; rr(bx, by, w, 30, 7); c.fill(); c.shadowBlur = 0; c.fillStyle = done > .5 ? '#0d1a04' : '#fff'; c.textBaseline = 'middle'; c.fillText(text, bx + 13, by + 16); c.restore(); } });
+
+    if (METER) { // audio meters
+      const x = W - METER; box(x, 0, METER, H, '#17171a'); box(x, 0, 1, H, '#0a0a0b');
+      [0, 1].forEach(k => { const lv = clamp(voice(2)(t * 1.6 + k * .13) * .72 + .12 * noise(Math.floor(t * 14) + k)), y0 = RULER, h = H - RULER - 14, n = 42; for (let i = 0; i < n; i++) { const u = i / n; box(x + 13 + k * 15, y0 + h * (1 - u) - h / n + 1, 11, h / n - 1.5, u < lv ? (u > .86 ? '#f0553f' : u > .7 ? '#e6c447' : '#5fbf6a') : '#27272b'); } });
+    }
+    return { ph, view, cutting: p > .18 && p < .4 };
+  }
+
+  // ---- the panels around it ----
+  const svg = (d, cls = '') => `<svg viewBox="0 0 16 16" class="${cls}"><path d="${d}"/></svg>`;
+  $('tlTools').innerHTML = [['M3 2l9 6-4 1-2 4z', 'sel'], ['M5 2v12M11 2v12M1 8h3M12 8h3', 'trim'], ['M3 13L12 3l1 3-6 6zM3 13l4-1', 'blade'], ['M2 9h12v4H2zM8 1v6M5 5l3 3 3-3', 'gap'], ['M2 9h12v4H2zM5 3h6v4', ''], ['M4 2v6a4 4 0 008 0V2M4 5h2M10 5h2', 'gap snap'], ['M7 9a3 3 0 004 0l2-2a3 3 0 00-4-4M9 7a3 3 0 00-4 0L3 9a3 3 0 004 4', 'snap'], ['M4 7h8v6H4zM6 7V5a2 2 0 014 0v2', ''], ['M4 14V2h8l-2 3 2 3H4', 'gap'], ['M5 2h6v7l-3 4-3-4z', 'mark']].map(([d, k]) => svg(d, k)).join('');
+  $('tlHeads').innerHTML = TR.map(([id, name]) => { const v = id[0] === 'V'; return `<div class="${id === 'V1' || id === 'A1' ? 'dst' : ''}"><em>${id}</em><span>${name}</span>${svg('M4 7h8v6H4zM6 7V5a2 2 0 014 0v2')}${v ? svg('M1 8c4-6 10-6 14 0-4 6-10 6-14 0zM8 6v4') : '<small>S</small><small>M</small>'}</div>`; }).join('');
+  const PAGES = [['Media', 'M2 3h12v10H2zM2 6h12'], ['Cut', 'M4 4l8 8M12 4l-8 8'], ['Edit', 'M1 4h9v3H1zM5 10h10v3H5z'], ['Fusion', 'M8 1l2 5 5 2-5 2-2 5-2-5-5-2 5-2z'], ['Color', 'M8 2a6 6 0 100 12A6 6 0 008 2zM8 2v12'], ['Fairlight', 'M2 7v2M5 4v8M8 2v12M11 5v6M14 7v2'], ['Deliver', 'M8 10V2M5 5l3-3 3 3M2 9v5h12V9']];
+  $('tlPages').innerHTML = PAGES.map(([n, d]) => `<span>${svg(d)}${n}</span>`).join('');
+  const steps = [...document.querySelectorAll('.tl-steps li')], pages = [...$('tlPages').children], tools = $('tlTools'), rows = [...$('tlHeads').children];
+  const set = (els, i) => els.forEach((e, k) => e.classList.toggle('on', k === i));
+  const size = () => { const d = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0); tops().forEach(([y, h], i) => { rows[i].style.top = y + 'px'; rows[i].style.height = h + 'px'; }); };
+  const paint = (p, t) => {
+    const { ph, view, cutting } = draw(p, t), step = p < .18 ? 0 : p < .61 ? 1 : p < .825 ? 2 : 3;
+    $('tlTc').textContent = code(ph); set(steps, step);
+    set(pages, p < .18 ? 0 : p < .4 ? 1 : p < .775 ? 2 : p < .825 ? 4 : 6);
+    tools.querySelector('.blade').classList.toggle('on', cutting); tools.querySelector('.sel').classList.toggle('on', !cutting); tools.querySelector('.mark').classList.toggle('on', step === 2);
+    $('tlName').textContent = step < 3 ? ['Raw footage', 'Your video, first cut', 'Your video, with your notes'][step] : p < .965 ? `Rendering ${Math.round(clamp((p - .845) / .12) * 100)}%` : 'Your video, delivered';
+    $('tlZoom').style.left = clamp((100 - view) / 50, .05, .95) * 100 + '%';
+  };
+  const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const goal = () => CALM ? .8 : clamp(-stage.getBoundingClientRect().top / Math.max(1, stage.offsetHeight - innerHeight));
+  let cur = 0, on = false;
+  const loop = t => { if (!on) return; cur += (goal() - cur) * .14; paint(cur, t / 1000); if (!CALM) requestAnimationFrame(loop); };
+  new ResizeObserver(() => { size(); paint(cur, performance.now() / 1000); }).observe(cv);
+  new IntersectionObserver(([e]) => { const was = on; on = e.isIntersecting; if (on && !was) { cur = goal(); requestAnimationFrame(loop); } }).observe(stage);
+  cv.addEventListener('pointermove', e => { mouse = [e.offsetX, e.offsetY]; }); cv.addEventListener('pointerleave', () => { mouse = null; });
+  console.assert(Math.abs(acc - END) < 1e-9, 'kept footage must add up to the length of the video');
 }
 
 // previews play only while on screen (lazy: nothing downloads until a card is near)
 {
   const io = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause(); }), { threshold: .25 });
-  document.querySelectorAll('video.pv').forEach(v => io.observe(v));
+  document.querySelectorAll('video.pv, .mq-vid').forEach(v => io.observe(v));
 }
 
 // ---- dummy player ----
@@ -581,7 +720,6 @@ if (window.gsap && !reduceMotion) {
     gsap.set(words, { opacity: .25 });
     gsap.timeline({ scrollTrigger: { trigger: stage, start: 'top top', end: 'bottom bottom', scrub: 0.8 } })
       .fromTo('.me-cam', { scale: 2.3 }, { scale: 1, ease: 'power2.inOut', duration: .45 }, 0)      // close on his face -> pull out
-      .to('.me-top', { opacity: 0, ease: 'power1.inOut', duration: .14 }, 0)                          // the black it rose out of lifts
       .to(st, { f: N - 1, ease: 'none', duration: .78 }, .04)                                         // the turn, then the sunglasses
       .from('.me-title .ln > span', { yPercent: 110, ease: 'power3.out', duration: .2, stagger: .06 }, .26) // the title rises out of its masks
       .to(st, { dim: 1, ease: 'power1.inOut', duration: .14 }, .8)                                     // he sinks back...
@@ -589,6 +727,8 @@ if (window.gsap && !reduceMotion) {
       .to(words, { keyframes: [{ opacity: .6, filter: 'blur(7px)', duration: .03 }, { opacity: 1, filter: 'blur(0px)', duration: .03 }],
                    ease: 'none', stagger: .45 / words.length }, .86)                                    // then lights up word by word, through a soft blur
       .to({}, { duration: .08 });                                                                       // a beat to read it all before the page moves on
+    // the black he rose out of lifts once he fills the screen; no lag here, or its edge shows when you scroll fast
+    gsap.to('.me-top', { opacity: 0, ease: 'none', scrollTrigger: { trigger: stage, start: 'top top', end: '+=40%', scrub: true } });
     gsap.to('.me-person canvas', { scale: 1.03, duration: 6, ease: 'sine.inOut', yoyo: true, repeat: -1 }); // he breathes: slow zoom in / out
   }
 }
@@ -640,9 +780,7 @@ if (window.gsap && !reduce) {
   const intro = gsap.timeline({ scrollTrigger: { trigger: '.statement', start: 'top 85%' } });
   intro.from('.statement h1', { y: 30, opacity: 0, filter: 'blur(6px)', duration: 2, ease: 'power2.out' }, 0.15)
        .from('.glimpse', { y: 30, opacity: 0, duration: 2, ease: 'power2.out' }, 0.5);
-  const play = { t: 0 };
-  gsap.to(play, { t: 1, ease: 'none', onUpdate: () => setPlayhead(play.t), scrollTrigger: { trigger: '.tl', start: 'top 80%', end: 'bottom 45%', scrub: .6 } });
-  gsap.utils.toArray('.statement .cols, .h-sec, .soon-row, .nums, .clients, .services, .tl, .quotes figure, .contact h2, .contact .mail, .contact-grid > *').forEach(el =>
+  gsap.utils.toArray('.statement .cols, .h-sec, .nums, .clients, .services, .quotes figure, .talk > *').forEach(el =>
     gsap.from(el, { y: 60, opacity: 0, duration: 1.3, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 92%' } }));
 } else {
   addEventListener('scroll', () => { dim.style.opacity = progress(); }, { passive: true });
