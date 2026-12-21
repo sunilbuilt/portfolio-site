@@ -33,12 +33,10 @@
   /* the green serif word; sized so its lowercase matches the sans beside it (one size per line) */
   .sf { font-family: var(--serif); font-style: italic; font-weight: 400; color: var(--accent); letter-spacing: -.02em; font-size: 1.2em; padding-right: .06em; } /* Bodoni x-height is 1/1.2 of Helvetica's */
   .mono { font: 400 15px/1.5 var(--body); }
-  .label span:first-child { font: 500 15px var(--display); color: var(--ink); }
   .wrap { max-width: 1320px; margin: 0 auto; padding-inline: clamp(18px, 4vw, 48px); } /* inline only: sections keep their top padding */
   .accent { color: var(--accent); }
   main { position: relative; z-index: 1; }
   section { padding: clamp(90px, 12vw, 160px) 0 0; }
-  .label { display: flex; justify-content: space-between; gap: 20px; padding-bottom: 14px; color: var(--muted); margin-bottom: 40px; }
   /* section titles: one line, one size: Helvetica Neue Medium with the last word in the green serif */
   .h-sec { text-align: center; margin-bottom: clamp(36px, 5vw, 64px); font: 500 clamp(44px, 6.8vw, 104px)/1.05 var(--display); letter-spacing: -.05em; white-space: nowrap; }
 
@@ -138,8 +136,10 @@
   .vbox.has-v .play, .vbox.has-v .bar { z-index: 2; }
   .vbox.has-v .play { opacity: 0; transition: opacity .3s, transform .4s cubic-bezier(.16,1,.3,1), color .3s; } .vbox.has-v:hover .play { opacity: 1; }
 
-  /* 01 motion design: one big card that plays on its own, small reels under it */
-  .mo-big .vbox { border-radius: calc(28px * var(--sq)); }
+  /* motion design: four horizontal videos, two by two, small reels under them */
+  .mo-big { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .mo-big .vbox { border-radius: calc(24px * var(--sq)); }
+  .mo-soon { pointer-events: none; } .vbox.mo-soon .ph { bottom: auto; top: 50%; transform: translateY(-50%); }
   .mo-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin-top: 20px; }
   .mo-row .vbox { border-radius: calc(24px * var(--sq)); }
 
@@ -183,10 +183,9 @@
   .nums span { color: var(--muted); }
   .clients { display: flex; flex-wrap: wrap; gap: 12px 40px; padding: 28px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); color: #6e6e73; font: 500 22px var(--display); letter-spacing: -.03em; }
   .services { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(24px, 5vw, 80px); }
-  .svc { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 12px; padding: 26px 0; border-bottom: 1px solid var(--line); }
+  .svc { padding: 26px 0; border-bottom: 1px solid var(--line); }
   .svc h3 { font-size: clamp(20px, 1.8vw, 24px); }
   .svc p { margin: 8px 0 0; color: var(--muted); }
-  .svc .mono { color: var(--accent); padding-top: 4px; font: 700 16px var(--cond); }
 
   /* process: an edit timeline */
   .track { position: relative; display: grid; grid-template-columns: 1fr 1.6fr 1.2fr .8fr; gap: 6px; margin-top: 30px; }
@@ -252,7 +251,6 @@
     background: linear-gradient(rgba(0,0,0,.55), transparent 18%, transparent 62%, #000 100%), radial-gradient(130% 95% at 52% 35%, transparent 50%, rgba(0,0,0,.75)); }
   .me-copy { position: absolute; inset: 0; pointer-events: none; }
   .me-hi { position: absolute; left: clamp(18px, 4vw, 48px); bottom: 9vh; }
-  .me-hi small { display: block; color: var(--ink2); margin-bottom: 6px; }
   .me-title { font-size: clamp(64px, 10.5vw, 176px); white-space: nowrap; letter-spacing: -.055em; line-height: 1; }
   .me-title .ln { display: inline-block; overflow: hidden; vertical-align: bottom; padding: .06em .08em .14em 0; margin-bottom: -.14em; } /* mask with room for the serif's swash and descenders */
   .me-title .ln > span { display: inline-block; }
@@ -337,7 +335,6 @@
 
 <main>
   <section class="statement wrap">
-    <div class="label mono"><span>(00) Intro</span><span>Video editor &amp; motion designer</span></div>
     <h1>I cut stories people <span class="sf">don’t</span> scroll past.</h1>
   </section>
 
@@ -349,7 +346,6 @@
   <div class="stack"><!-- cascade: each section slides over the one before -->
   <section id="motion">
     <div class="wrap">
-      <div class="label mono"><span>(01) Motion design</span><span>Graphics that move with the voice</span></div>
       <h2 class="h-sec">graphics that <span class="sf">move</span></h2>
       <div class="mo" data-r="motion"></div>
     </div>
@@ -357,7 +353,6 @@
 
   <section id="talking">
     <div class="wrap">
-      <div class="label mono"><span>(02) Talking-head edits</span><span>Vertical · 9:16</span></div>
       <h2 class="h-sec">faces people keep <span class="sf">watching</span></h2>
     </div>
     <div class="phones" data-r="talking"></div>
@@ -365,7 +360,6 @@
 
   <section id="ads">
     <div class="wrap">
-      <div class="label mono"><span>(03) Brand &amp; real estate ads</span><span>Ads that sell</span></div>
       <h2 class="h-sec">brand &amp; real estate <span class="sf">ads</span></h2>
     </div>
     <div class="hl" data-hl="ads"></div>
@@ -373,7 +367,6 @@
 
   <section id="travel">
     <div class="wrap">
-      <div class="label mono"><span>(04) Travel</span><span>Places in motion</span></div>
       <h2 class="h-sec">places in <span class="sf">motion</span></h2>
       <div class="wall" data-r="travel"></div>
     </div>
@@ -381,7 +374,6 @@
 
   <section id="films">
     <div class="wrap">
-      <div class="label mono"><span>(05) Story films</span><span>One film at a time</span></div>
       <h2 class="h-sec">stories, cut like <span class="sf">films</span></h2>
       <div class="sv" data-r="films"></div>
     </div>
@@ -389,7 +381,6 @@
   </div>
 
   <section class="wrap" aria-label="Numbers and clients">
-    <div class="label mono"><span>(06) In numbers</span><span>[Update with real figures]</span></div>
     <div class="nums">
       <div><b>[000]+</b><span class="mono">Videos edited</span></div>
       <div><b>[00]M</b><span class="mono">Views on client videos</span></div>
@@ -399,25 +390,22 @@
     <div class="clients" aria-label="Client logos (placeholders)"><span>[Client]</span><span>[Client]</span><span>[Client]</span><span>[Client]</span><span>[Client]</span><span>[Client]</span></div>
   </section>
 
-  <section id="services" class="wrap">
-    <div class="label mono"><span>(07) Services</span><span>What I do</span></div>
+  <section id="services" class="wrap" aria-label="Services">
     <div class="services" data-list="services"></div>
   </section>
 
-  <section id="process" class="wrap">
-    <div class="label mono"><span>(08) Process</span><span>From footage to final</span></div>
+  <section id="process" class="wrap" aria-label="Process">
     <div class="ruler mono" aria-hidden="true"><span>00:00</span><span>Day [X]</span><span>Day [X]</span><span>Day [X]</span><span>Delivery</span></div>
     <div class="track">
       <div class="playhead" aria-hidden="true"></div>
-      <div class="clipb"><span class="mono">V1 · 01</span><h3>Brief</h3><p>Footage, script and a reference you like.</p></div>
-      <div class="clipb" style="--c:#85817d"><span class="mono">V1 · 02</span><h3>First cut</h3><p>Edit, captions, graphics and sound in [X] days.</p></div>
-      <div class="clipb" style="--c:#48484c"><span class="mono">V1 · 03</span><h3>Revisions</h3><p>Your notes, fixed fast. [X] rounds included.</p></div>
-      <div class="clipb" style="--c:var(--ink)"><span class="mono">V1 · 04</span><h3>Delivery</h3><p>Full-quality files for every platform.</p></div>
+      <div class="clipb"><h3>Brief</h3><p>Footage, script and a reference you like.</p></div>
+      <div class="clipb" style="--c:#85817d"><h3>First cut</h3><p>Edit, captions, graphics and sound in [X] days.</p></div>
+      <div class="clipb" style="--c:#48484c"><h3>Revisions</h3><p>Your notes, fixed fast. [X] rounds included.</p></div>
+      <div class="clipb" style="--c:var(--ink)"><h3>Delivery</h3><p>Full-quality files for every platform.</p></div>
     </div>
   </section>
 
   <section class="wrap" aria-label="Testimonials">
-    <div class="label mono"><span>(09) Clients say</span><span>[Real quotes go here]</span></div>
     <div class="quotes">
       <figure style="margin:0"><blockquote>“[Client quote goes here.]”</blockquote><figcaption class="mono">[Name] — [Company]</figcaption></figure>
       <figure style="margin:0"><blockquote>“[Client quote goes here.]”</blockquote><figcaption class="mono">[Name] — [Company]</figcaption></figure>
@@ -433,8 +421,7 @@
       </div>
       <div class="me-vignette"></div>
       <div class="me-copy">
-        <div class="me-hi"><small class="mono">(10) About · The editor</small>
-          <h2 class="me-title"><span class="ln"><span>Hi, I’m</span></span> <span class="ln"><span class="sf">Sunil.</span></span></h2></div>
+        <div class="me-hi"><h2 class="me-title"><span class="ln"><span>Hi, I’m</span></span> <span class="ln"><span class="sf">Sunil.</span></span></h2></div>
         <div class="me-text">
           <p>I’m a video editor and motion designer. I cut films, reels and YouTube videos for doctors, real-estate brands, product launches and creators, in Telugu, Hindi and English.</p>
           <p>[A line about how you work, or what you care about in an edit.]</p>
@@ -444,7 +431,6 @@
   </section>
 
   <section id="contact" class="wrap contact">
-    <div class="label mono"><span>(11) Contact</span><span>Available for projects</span></div>
     <h2>Let’s <span class="sf">talk.</span></h2>
     <a class="mail" href="#contact">[your@email.com]</a>
     <div class="contact-grid">
@@ -501,7 +487,7 @@ const lists = {
   services: () => [['Video editing', 'Story-first cuts for films, reels and long-form.'], ['Motion graphics', 'Titles, callouts and animated explainers.'],
     ['Colour grading', 'A consistent, cinematic look across every shot.'], ['Sound design', 'Music, effects and clean, levelled voice.'],
     ['Captions', 'Styled captions in Telugu, Hindi and English.'], ['Thumbnails & covers', 'Covers that earn the click.']]
-    .map(([t, d], i) => `<div class="svc"><span class="mono">${pad(i + 1)}</span><div><h3>${t}</h3><p>${d}</p></div></div>`).join('')
+    .map(([t, d]) => `<div class="svc"><div><h3>${t}</h3><p>${d}</p></div></div>`).join('')
 };
 document.querySelectorAll('[data-list]').forEach(el => { el.innerHTML = lists[el.dataset.list](); });
 
@@ -510,7 +496,7 @@ document.querySelectorAll('[data-list]').forEach(el => { el.innerHTML = lists[el
 const W = id => ({ prev: `media/w/${id}-prev.mp4`, poster: `media/w/${id}.jpg`, full: `media/w/${id}.mp4` });
 const MK = n => ({ prev: `media/work/app-${n}.mp4`, poster: `media/work/app-${n}.jpg`, full: `media/work/app-${n}.mp4` });
 const WORK = {
-  motionBig: { ...MK('hero'), title: '[Client] · app launch', meta: 'Motion design · 16:9' },
+  motionBig: [{ ...MK('hero'), title: '[Client] · app launch' }, null, null, null], // null = empty slot, waiting for his video
   motion: [['renting', 'Reel 01'], ['wall', 'Reel 02'], ['bottom', 'Reel 03'], ['heist', 'Reel 04']]
     .map(([n, t]) => ({ ...MK(n), title: `[Client] · ${t}`, meta: 'Faceless reel' })),
   talking: [['th-1', '[Client]', 'Creator reel'], ['th-2', '[Client]', 'Course promo'], ['th-3', '[Client]', 'Explainer reel'],
@@ -537,12 +523,13 @@ const WORK = {
 };
 const vcard = (o, cls) => `<button class="vbox has-v ${cls}" data-title="${o.title}" data-ratio="${cls}" data-full="${o.full || o.prev}" aria-label="Play ${o.title}"><video class="pv" muted loop playsinline preload="none" poster="${o.poster}" data-src="${o.prev}"></video>${tri}<span class="bar"></span></button>`;
 const R = {
-  motion: () => `<div class="mo-big">${vcard(WORK.motionBig, 'r169')}<div class="meta"><b>${WORK.motionBig.title}</b><span class="mono">${WORK.motionBig.meta}</span></div></div>
+  motion: () => `<div class="mo-big">${WORK.motionBig.map((o, i) => o ? `<div>${vcard(o, 'r169')}<div class="meta"><b>${o.title}</b></div></div>`
+      : `<div><div class="vbox r169 mo-soon"><span class="ph">Video ${i + 1}</span></div><div class="meta"><b>[Title]</b></div></div>`).join('')}</div>
     <div class="mo-row">${WORK.motion.map(o => `<div>${vcard(o, 'r916')}<div class="meta"><b>${o.title}</b></div></div>`).join('')}</div>`,
   talking: () => WORK.talking.map(o => `<div class="phone">${vcard(o, 'r916')}<div class="meta"><b>${o.title}</b><span class="mono">${o.meta}</span></div></div>`).join(''),
   travel: () => WORK.travel.map(o => `<figure class="wall-i" style="--x:${o.x};--y:${o.y};--w:${o.w};--r:${o.r}">${vcard(o, 'r169')}<figcaption class="mono">${o.title}</figcaption></figure>`).join(''),
   films: () => `<div class="sv-screen">${WORK.films.map((o, i) => `<div class="sv-slide${i ? '' : ' on'}">${o.r === 'r916' ? `<img class="hl-blur" src="${o.poster}" alt="" loading="lazy">` : ''}${vcard(o, o.r)}</div>`).join('')}</div>
-    <div class="sv-info">${WORK.films.map((o, i) => `<div class="sv-text${i ? '' : ' on'}"><span class="mono accent">Film ${pad(i + 1)}</span><h3>${o.title}</h3>
+    <div class="sv-info">${WORK.films.map((o, i) => `<div class="sv-text${i ? '' : ' on'}"><h3>${o.title}</h3>
       <dl class="mono"><div><dt>The brief</dt><dd>${o.brief}</dd></div><div><dt>The edit</dt><dd>${o.edit}</dd></div><div><dt>The result</dt><dd>${o.result}</dd></div></dl></div>`).join('')}
       <div class="sv-nav"><button class="arrow" data-d="-1" aria-label="Previous film">←</button><span class="mono sv-count"></span><button class="arrow" data-d="1" aria-label="Next film">→</button></div></div>`
 };
@@ -691,7 +678,6 @@ if (window.gsap && !reduceMotion) {
     gsap.timeline({ scrollTrigger: { trigger: stage, start: 'top top', end: 'bottom bottom', scrub: 0.8 } })
       .fromTo('.me-cam', { scale: 2.3 }, { scale: 1, ease: 'power2.inOut', duration: .45 }, 0)      // close on his face -> pull out
       .to(st, { f: N - 1, ease: 'none', duration: .78 }, .04)                                         // the turn, then the sunglasses
-      .from('.me-hi small', { opacity: 0, y: 14, duration: .1 }, .22)
       .from('.me-title .ln > span', { yPercent: 110, ease: 'power3.out', duration: .2, stagger: .06 }, .26) // the title rises out of its masks
       .to(st, { dim: 1, ease: 'power1.inOut', duration: .14 }, .8)                                     // he sinks back...
       .from('.me-text', { opacity: 0, duration: .06 }, .82)                                          // ...the text arrives dim over him
@@ -742,15 +728,14 @@ if (window.gsap && !reduce) {
   gsap.to('.stage video, .stage canvas', { scale: 1.3, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.8 } });
   // ...and the intro line, then the clip strip, fade up softly over ~2 s as they arrive
   const intro = gsap.timeline({ scrollTrigger: { trigger: '.statement', start: 'top 85%' } });
-  intro.from('.statement .label', { y: 20, opacity: 0, duration: 1.6, ease: 'power2.out' })
-       .from('.statement h1', { y: 30, opacity: 0, filter: 'blur(6px)', duration: 2, ease: 'power2.out' }, 0.15)
+  intro.from('.statement h1', { y: 30, opacity: 0, filter: 'blur(6px)', duration: 2, ease: 'power2.out' }, 0.15)
        .from('.glimpse', { y: 30, opacity: 0, duration: 2, ease: 'power2.out' }, 0.5);
   // closing glow: starts stretched tall and see-through, settles into place as the panel scrolls in (the reference's footer move)
   gsap.timeline({ scrollTrigger: { trigger: '.finale', start: 'top bottom', end: 'bottom bottom', scrub: 0.8 } })
     .fromTo('.finale-bg', { scaleY: 2.2 }, { scaleY: 1, ease: 'none', duration: 1 }, 0)
     .fromTo('.finale-bg', { opacity: 0 }, { opacity: 1, ease: 'power1.out', duration: .35 }, 0); // full strength early, so it never looks muddy grey
   gsap.from('.finale-body > *', { y: 40, opacity: 0, duration: 2, ease: 'power2.out', stagger: .2, scrollTrigger: { trigger: '.finale-body', start: 'top 90%' } });
-  gsap.utils.toArray('.statement .cols, :not(.statement) > .label, .h-sec, .hl, .story, .nums, .clients, .svc, .track, .quotes figure, .contact h2, .contact .mail, .contact-grid > *').forEach(el =>
+  gsap.utils.toArray('.statement .cols, .h-sec, .hl, .story, .nums, .clients, .svc, .track, .quotes figure, .contact h2, .contact .mail, .contact-grid > *').forEach(el =>
     gsap.from(el, { y: 60, opacity: 0, duration: 1.3, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 92%' } }));
 } else {
   addEventListener('scroll', () => { dim.style.opacity = progress(); }, { passive: true });
